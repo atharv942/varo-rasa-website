@@ -43,7 +43,7 @@ function mapBooking(row) {
     name: row.customer_name,
     date: row.booking_date,
     time: row.booking_time,
-    guests: row.guest_id,
+    guests: row.guests,
     createdAt: row.created_at
   };
 }
