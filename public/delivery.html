@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delivery & Takeaway | VaRo RaSa Family Restaurant</title>
+  <link rel="stylesheet" href="delivery.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <h1>VaRo RaSa</h1>
+        <span>Family Restaurant • Operated by Swami Caterers</span>
+      </div>
+      <nav>
+        <a href="./index.html">Home</a>
+        <a href="./menu.html">Menu</a>
+        <a href="./delivery.html" class="active">Delivery</a>
+        <a href="./contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h2>Home Delivery &amp; Quick Takeaway</h2>
+      <p>Freshly prepared family meals &amp; bulk food packages delivered from Metgutad, Mahabaleshwar.</p>
+    </div>
+  </section>
+
+  <section class="container highlights-grid">
+    <div class="highlight-card">
+      <div class="icon">🛵</div>
+      <h3>Local Home Delivery</h3>
+      <p>Hot &amp; hygienic delivery across Metgutad, Gutad Grampanchayat area, and nearby hotels/stays in Mahabaleshwar.</p>
+    </div>
+
+    <div class="highlight-card">
+      <div class="icon">🥡</div>
+      <h3>Express Takeaway</h3>
+      <p>Pre-order by phone or WhatsApp and pick up freshly packed food with zero waiting time at our counter.</p>
+    </div>
+
+    <div class="highlight-card">
+      <div class="icon">🍱</div>
+      <h3>Group &amp; Tour Packages</h3>
+      <p>Bulk meal boxes, thalis, and party trays by <strong>Swami Caterers</strong> for tourist groups and family gatherings.</p>
+    </div>
+  </section>
+
+  <main class="container main-grid">
+
+    <div class="info-card">
+      <h3>Delivery Information &amp; Zones</h3>
+      <p class="subtitle">Dispatched fresh from G. No. 12/3A, Milakat No. 101, Metgutad</p>
+
+      <div class="zone-box">
+        <h4>📍 Delivery Coverage Areas</h4>
+        <ul>
+          <li><strong>Zone 1 (Free Delivery on orders ₹300+):</strong> Metgutad, Near Gutad Grampanchayat &amp; immediate surroundings</li>
+          <li><strong>Zone 2 (Nominal delivery fee):</strong> Nearby resorts, villas, and Mahabaleshwar – Panchgani road points</li>
+          <li><strong>Bulk / Catering Delivery:</strong> Across Mahabaleshwar &amp; Panchgani via Swami Caterers</li>
+        </ul>
+      </div>
+
+      <div class="policy-list">
+        <div class="policy-item">
+          <span>⏱️</span>
+          <div>
+            <strong>Estimated Time:</strong> 30 – 45 minutes depending on distance and order size.
+          </div>
+        </div>
+        <div class="policy-item">
+          <span>💳</span>
+          <div>
+            <strong>Payment Options:</strong> Cash on Delivery (COD), UPI (GPay / PhonePe / Paytm) on delivery or pickup.
+          </div>
+        </div>
+        <div class="policy-item">
+          <span>📞</span>
+          <div>
+            <strong>Direct Order Desk:</strong> <a href="tel:+918459145996">+91 84591 45996</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <a href="tel:+918459145996" class="btn btn-primary">Call to Order</a>
+        <a href="https://wa.me/918459145996?text=Hello%20VaRo%20RaSa%20Family%20Restaurant%2C%20I%20would%20like%20to%20place%20a%20delivery%20order." target="_blank" class="btn btn-whatsapp">Order on WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>Place a Delivery / Takeaway Request</h3>
+      <p class="subtitle">Submit your items below and we will call to confirm your order.</p>
+
+      <form id="deliveryForm">
+        <div class="form-group">
+          <label for="customerName">Your Name *</label>
+          <input type="text" id="customerName" placeholder="Enter your full name" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Mobile Number *</label>
+            <input type="tel" id="phone" placeholder="e.g. 9876543210" required />
+          </div>
+
+          <div class="form-group">
+            <label for="orderType">Order Mode *</label>
+            <select id="orderType">
+              <option value="Home Delivery">Home Delivery</option>
+              <option value="Takeaway / Self Pickup">Takeaway / Self Pickup</option>
+              <option value="Bulk / Group Order">Bulk / Group Order</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" id="areaGroup">
+          <label for="area">Delivery Area / Landmark</label>
+          <input type="text" id="area" placeholder="e.g. Near Gutad Grampanchayat / Hotel Name" />
+        </div>
+
+        <div class="form-group" id="addressGroup">
+          <label for="address">Full Delivery Address</label>
+          <textarea id="address" rows="2" placeholder="House/Room no., building, street, Metgutad..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="items">Your Order Items &amp; Quantity *</label>
+          <textarea id="items" rows="3" placeholder="Example: 2 Veg Thali, 1 Paneer Tikka Masala, 4 Butter Roti..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Cooking / Packing Instructions (Optional)</label>
+          <input type="text" id="notes" placeholder="e.g. Less spicy, extra raita, cutlery needed" />
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width">Submit Order Request</button>
+        <p id="orderStatus" class="status-msg"></p>
+      </form>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>VaRo RaSa Family Restaurant</strong> (Operated by Swami Caterers)</p>
+      <p>G. No. 12/3A, Milakat No. 101, Metgutad, Tal. Mahabaleshwar, Satara, Maharashtra - 412805 (Near Gutad Grampanchayat)</p>
+      <p>Order Hotline: 8459145996 | Email: sachindoiphode08@gmail.com</p>
+    </div>
+  </footer>
+
+  <script>
+    const orderTypeSelect = document.getElementById('orderType');
+    const areaGroup = document.getElementById('areaGroup');
+    const addressGroup = document.getElementById('addressGroup');
+
+    orderTypeSelect.addEventListener('change', () => {
+      const isPickup = orderTypeSelect.value === 'Takeaway / Self Pickup';
+      areaGroup.style.display = isPickup ? 'none' : 'block';
+      addressGroup.style.display = isPickup ? 'none' : 'block';
+    });
+
+    const deliveryForm = document.getElementById('deliveryForm');
+    const orderStatus = document.getElementById('orderStatus');
+
+    deliveryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      orderStatus.textContent = 'Submitting order request...';
+      orderStatus.className = 'status-msg';
+
+      const payload = {
+        customerName: document.getElementById('customerName').value,
+        phone: document.getElementById('phone').value,
+        orderType: orderTypeSelect.value,
+        area: document.getElementById('area').value,
+        address: document.getElementById('address').value,
+        items: document.getElementById('items').value,
+        notes: document.getElementById('notes').value
+      };
+
+      try {
+        const res = await fetch('/api/delivery-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          orderStatus.textContent = data.message;
+          orderStatus.classList.add('success');
+          deliveryForm.reset();
+          areaGroup.style.display = 'block';
+          addressGroup.style.display = 'block';
+        } else {
+          orderStatus.textContent = data.error || 'Could not submit order.';
+          orderStatus.classList.add('error');
+        }
+      } catch (err) {
+        orderStatus.textContent = 'Connection error. Please call 8459145996 directly to place your order.';
+        orderStatus.classList.add('error');
+      }
+    });
+  </script>
+
+</body>
+</html>

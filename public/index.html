@@ -1,10 +1,185 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>VaRo RaSa Restaurant</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaRo RaSa Family Restaurant | AC Pure Veg Restaurant in Mahabaleshwar</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Welcome to VaRo RaSa Family Restaurant</h1>
-  <p>Website is running successfully!</p>
+
+    <header class="navbar">
+        <div class="container nav-container">
+            <div class="logo">
+                <h1>VaRo RaSa</h1>
+                <span>AC Pure Veg • Operated by Swami Caterers</span>
+            </div>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href=".index.html"class="active">Home</a></li>
+                    <li><a href="./menu.html">Menu</a></li>
+                    <li><a href="./reserve.html">Book Table</a></li>
+                    <li><a href="./delivery.html">delivery</a></li>
+                    <li><a href="./review.html">review</a></li>
+                    <li><a href="./contact.html">contact</a></li>
+                    
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="hero-overlay">
+            <div class="container hero-content">
+                <span class="badge">100% Pure Vegetarian • AC Dining</span>
+                <h2>Welcome to VaRo RaSa Family Restaurant</h2>
+                <p>Freshly prepared authentic delicacies in the heart of Mahabaleshwar. Operated by Swami Caterers.</p>
+                <div class="hero-buttons">
+                    <a href="./menu.html" class="btn btn-primary">Explore Menu</a>
+                    <a href="./reserve.html" class="btn btn-outline">Reserve a Table</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="highlights">
+        <div class="container grid-4">
+            <div class="highlight-card">
+                <h3>AC Dining</h3>
+                <p>Comfortable, spacious, and family-friendly ambiance</p>
+            </div>
+            <div class="highlight-card">
+                <h3>Fresh & Hygienic</h3>
+                <p>All items freshly prepared to order with pure ingredients</p>
+            </div>
+            <div class="highlight-card">
+                <h3>Home Delivery</h3>
+                <p>Fast doorstep delivery within 3 km in Metgutad</p>
+            </div>
+            <div class="highlight-card">
+                <h3>Family Friendly</h3>
+                <p>Clean washrooms & warm hospitality by Swami Caterers</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Our Ambiance & Dining</h2>
+                <p>Located near Gutad Grampanchayat, Metgutad, Mahabaleshwar</p>
+            </div>
+            <div class="gallery-grid">
+                <img src="./img/exterior.png" alt="VaRo RaSa Restaurant Exterior">
+                <img src="./images/interior1.png" alt="VaRo RaSa Seating Area">
+                <img src="./images/interior2.png" alt="VaRo RaSa Table Setup">
+                <img src="./images/interior3.png" alt="VaRo RaSa Interior View">
+            </div>
+        </div>
+    </section>
+
+
+        <!-- our menu -->
+
+    <!-- <section id="menu" class="section bg-light">
+        <div class="container">
+            <div class="section-title">
+                <h2>Our Menu</h2>
+                <p>All items are freshly prepared to order. Prices inclusive of taxes.</p>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="menuSearch" placeholder="Search dishes (e.g., Paneer, Dosa, Thali, Biryani)...">
+            </div>
+
+            <div class="menu-tabs" id="menuTabs">
+                <button class="tab-btn active" data-category="all">All</button>
+                <button class="tab-btn" data-category="breakfast">Breakfast & Dosas</button>
+                <button class="tab-btn" data-category="snacks">Pav Bhaji & Snacks</button>
+                <button class="tab-btn" data-category="starters">Soups & Starters</button>
+                <button class="tab-btn" data-category="mains">Thalis & Curries</button>
+                <button class="tab-btn" data-category="rice">Dal, Rice & Chinese</button>
+                <button class="tab-btn" data-category="beverages">Breads, Desserts & Drinks</button>
+            </div>
+
+            <div class="menu-grid" id="menuGrid"></div>
+        </div>
+    </section> -->
+
+    <!-- <section id="reserve" class="section">
+        <div class="container reserve-container">
+            <div class="reserve-info">
+                <h2>Book a Table or Order Delivery</h2>
+                <p>Planning a family dinner in Mahabaleshwar or want hot food delivered within 3 km? Reserve your table online or contact us directly.</p>
+                <ul class="contact-list">
+                    <li><strong>Primary Phone:</strong> <a href="tel:+918459145996">+91 84591 45996</a></li>
+                    <li><strong>Alternate Phone:</strong> <a href="tel:+918291456571">+91 82914 56571</a></li>
+                    <li><strong>Email:</strong> <a href="mailto:sachindoiphode08@gmail.com">sachindoiphode08@gmail.com</a></li>
+                </ul>
+            </div>
+
+            <form id="reservationForm" class="reserve-form">
+                <h3>Reserve Your Table / Delivery</h3>
+                <div class="form-group">
+                    <select id="bookingType" required>
+                        <option value="Table Reservation (Dine-In)">Table Reservation (Dine-In)</option>
+                        <option value="Home Delivery (Within 3 km)">Home Delivery (Within 3 km)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="name" placeholder="Your Full Name *" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" id="phone" placeholder="Mobile Number *" required>
+                </div>
+                <div class="form-row">
+                    <input type="date" id="date" required>
+                    <input type="time" id="time" required>
+                </div>
+                <div class="form-group">
+                    <select id="guests" required>
+                        <option value="">Number of Guests *</option>
+                        <option value="2">2 People</option>
+                        <option value="4">4 People</option>
+                        <option value="6">6 People</option>
+                        <option value="8+">8+ Family Group</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <textarea id="notes" rows="3" placeholder="Special requests or delivery address"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Confirm Booking</button>
+                <button type="button" id="whatsappBtn" class="btn btn-whatsapp btn-block" style="margin-top: 10px;">Send via WhatsApp</button>
+                <p id="formMessage" class="form-message"></p>
+            </form>
+        </div>
+    </section> -->
+
+    <footer id="contact" class="footer">
+        <div class="container footer-grid">
+            <div>
+                <h3>VaRo RaSa Family Restaurant</h3>
+                <p>Operated by Swami Caterers</p>
+                <p>AC Pure Veg Restaurant • Fresh & Hygienic</p>
+            </div>
+            <div>
+                <h4>Location & Landmark</h4>
+                <p>G.no 12/3A, Milakat no. 101, Metgutad,<br>
+                Landmark: Near Gutad Grampanchayat,<br>
+                Tal. Mahabaleshwar, Dist. Satara,<br>
+                Maharashtra - 412805</p>
+            </div>
+            <div>
+                <h4>Contact Us</h4>
+                <p>Phone: +91 84591 45996 / +91 82914 56571</p>
+                <p>Email: sachindoiphode08@gmail.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VaRo RaSa Family Restaurant (Swami Caterers). All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
 </body>
 </html>

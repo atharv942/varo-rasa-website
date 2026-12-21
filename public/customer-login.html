@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Login | VaRo RaSa Family Restaurant</title>
+  <link rel="stylesheet" href="./cust_log.css">
+</head>
+<body>
+
+  <nav class="auth-navbar">
+    <a href="/index.html" class="logo">VaRo RaSa Family Restaurant</a>
+  </nav>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Customer Login</h1>
+        <p>Sign in with your mobile number & password</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="mobile">Mobile Number</label>
+          <div class="phone-input-group">
+            <span class="phone-prefix">+91</span>
+            <input 
+              type="tel" 
+              id="mobile" 
+              maxlength="10" 
+              pattern="[0-9]{10}" 
+              placeholder="Enter 10-digit mobile number" 
+              required 
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            placeholder="Enter your password" 
+            required 
+          />
+        </div>
+
+        <button type="submit" class="btn-primary">Log In</button>
+      </form>
+
+      <div id="statusMsg" class="status-msg"></div>
+
+      <div class="auth-footer">
+        <p>New to VaRo RaSa? <a href="./regist.html">Create an Account</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const statusMsg = document.getElementById('statusMsg');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mobile = document.getElementById('mobile').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch('/api/customer/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mobile, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem('varoCustomer', JSON.stringify(data.customer));
+          statusMsg.textContent = `Welcome back, ${data.customer.fullName}! Redirecting...`;
+          statusMsg.className = 'status-msg success';
+          setTimeout(() => window.location.href = '/index.html', 1200);
+        } else {
+          statusMsg.textContent = data.message || 'Invalid mobile number or password.';
+          statusMsg.className = 'status-msg error';
+        }
+      } catch (err) {
+        statusMsg.textContent = 'Server error. Make sure Node.js is running.';
+        statusMsg.className = 'status-msg error';
+      }
+    });
+  </script>
+</body>
+</html>

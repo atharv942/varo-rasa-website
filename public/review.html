@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Reviews | VaRo RaSa Family Restaurant</title>
+  <link rel="stylesheet" href="review.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="logo">
+        <h1>VaRo RaSa</h1>
+        <span>AC Pure Veg • Operated by Swami Caterers</span>
+      </div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./menu.html">Menu</a></li>
+          <li><a href="./reserve.html">Book Table</a></li>
+          <li><a href="./delivery.html">Delivery</a></li>
+          <li><a href="./review.html" class="active">Review</a></li>
+          <li><a href="./contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="review-hero">
+    <div class="container">
+      <span class="badge">100% Pure Vegetarian • Guest Experiences</span>
+      <h2>What Our Guests Say</h2>
+      <p>Read genuine feedback from families and visitors at VaRo RaSa Family Restaurant, Mahabaleshwar.</p>
+      <div class="rating-summary">
+        <span class="avg-score" id="avgScore">4.9</span>
+        <div class="stars-block">
+          <div class="stars">★★★★★</div>
+          <span id="totalReviewsText">Based on verified guest reviews</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container review-main">
+    <div class="review-layout">
+      <div class="reviews-column">
+        <div class="filter-bar">
+          <h3>Guest Feedback</h3>
+          <select id="ratingFilter">
+            <option value="all">All Ratings</option>
+            <option value="5">5 Stars Only</option>
+            <option value="4">4 Stars & Above</option>
+          </select>
+        </div>
+        <div id="reviewsList" class="reviews-list"></div>
+      </div>
+
+      <aside class="form-column">
+        <div class="form-card">
+          <h3>Share Your Experience</h3>
+          <form id="reviewForm">
+            <div class="form-group">
+              <label for="reviewerName">Your Name *</label>
+              <input type="text" id="reviewerName" placeholder="Enter your name" required />
+            </div>
+
+            <div class="form-group">
+              <label for="visitType">Visit Type</label>
+              <select id="visitType">
+                <option value="Family Dining">Family Dining</option>
+                <option value="Tourist Visit">Tourist Visit</option>
+                <option value="Home Delivery">Home Delivery</option>
+                <option value="Catering Event">Catering Event</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Your Rating *</label>
+              <div class="star-picker" id="starPicker">
+                <span data-val="1" class="active">★</span>
+                <span data-val="2" class="active">★</span>
+                <span data-val="3" class="active">★</span>
+                <span data-val="4" class="active">★</span>
+                <span data-val="5" class="active">★</span>
+              </div>
+              <input type="hidden" id="ratingValue" value="5" />
+            </div>
+
+            <div class="form-group">
+              <label for="favoriteDish">Favorite Dish (Optional)</label>
+              <input type="text" id="favoriteDish" placeholder="e.g. Veg Thali, Paneer Tikka" />
+            </div>
+
+            <div class="form-group">
+              <label for="reviewComment">Your Review *</label>
+              <textarea id="reviewComment" rows="4" placeholder="Tell us about the food, hygiene, and service..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">Submit Review</button>
+          </form>
+          <div id="reviewToast" class="toast hidden">Thank you! Your review has been published.</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 VaRo RaSa Family Restaurant • Operated by Swami Caterers, Mahabaleshwar</p>
+  </footer>
+
+  <script src="review.js"></script>
+</body>
+</html>

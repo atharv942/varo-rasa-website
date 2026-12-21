@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us | VaRo RaSa Family Restaurant</title>
+  <link rel="stylesheet" href="contact.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <h1>VaRo RaSa</h1>
+        <span>Family Restaurant • Operated by Swami Caterers</span>
+      </div>
+      <nav>
+        <a href="./index.html">Home</a>
+        <a href="./menu.html">Menu</a>
+        <a href="./contact.html" class="active">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h2>Get in Touch</h2>
+      <p>Visit us in the heart of Mahabaleshwar for authentic family dining &amp; catering services.</p>
+    </div>
+  </section>
+
+  <main class="container contact-grid">
+
+    <div class="info-card">
+      <h3>Restaurant &amp; Catering Details</h3>
+      <p class="subtitle">VaRo RaSa Family Restaurant<br><strong>Operated by Swami Caterers</strong></p>
+
+      <div class="info-item">
+        <div class="icon">📍</div>
+        <div>
+          <h4>Address</h4>
+          <p>
+            G. No. 12/3A, Milakat No. 101,<br>
+            Metgutad, Tal. Mahabaleshwar,<br>
+            Dist. Satara, Maharashtra – 412805
+          </p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="icon">🏛️</div>
+        <div>
+          <h4>Landmark</h4>
+          <p>Near Gutad Grampanchayat</p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="icon">📞</div>
+        <div>
+          <h4>Phone / Bookings</h4>
+          <p><a href="tel:+918459145996">+91 84591 45996</a></p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="icon">✉️</div>
+        <div>
+          <h4>Email</h4>
+          <p><a href="mailto:sachindoiphode08@gmail.com">sachindoiphode08@gmail.com</a></p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="icon">🍽️</div>
+        <div>
+          <h4>Category</h4>
+          <p>Family Restaurant &amp; Catering</p>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <a href="tel:+918459145996" class="btn btn-primary">Call Now</a>
+        <a href="https://wa.me/918459145996" target="_blank" class="btn btn-outline">WhatsApp Us</a>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>Send an Inquiry</h3>
+      <p class="subtitle">Table reservations, group orders, or Swami Caterers event bookings.</p>
+
+      <form id="contactForm">
+        <div class="form-group">
+          <label for="name">Full Name *</label>
+          <input type="text" id="name" name="name" placeholder="Enter your name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone Number *</label>
+          <input type="tel" id="phone" name="phone" placeholder="e.g. 9876543210" required />
+        </div>
+
+        <div class="form-group">
+          <label for="inquiryType">Inquiry Type</label>
+          <select id="inquiryType" name="inquiryType">
+            <option value="Table Reservation">Table Reservation</option>
+            <option value="Catering Order (Swami Caterers)">Catering Order (Swami Caterers)</option>
+            <option value="Group / Tour Dining">Group / Tour Dining</option>
+            <option value="General Feedback">General Question / Feedback</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="message">Message *</label>
+          <textarea id="message" name="message" rows="4" placeholder="Write your message, date, or guest count..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width">Send Message</button>
+        <p id="formStatus" class="status-msg"></p>
+      </form>
+    </div>
+
+  </main>
+
+  <section class="container map-section">
+    <h3>Find Us Near Gutad Grampanchayat, Metgutad</h3>
+    <div class="map-wrapper">
+      <iframe
+        title="VaRo RaSa Family Restaurant Location"
+         src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3608.367722852479!2d73.70329!3d17.922797!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTfCsDU1JzIyLjEiTiA3M8KwNDInMTEuOCJF!5e1!3m2!1sen!2sin!4v1797766326286!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+        
+        style="border:0;"
+        allowfullscreen=""
+        loading="lazy">
+      </iframe>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>VaRo RaSa Family Restaurant</strong> (Operated by Swami Caterers)</p>
+      <p>G. No. 12/3A, Milakat No. 101, Metgutad, Tal. Mahabaleshwar, Satara, Maharashtra - 412805</p>
+      <p>Phone: 8459145996 | Email: sachindoiphode08@gmail.com</p>
+    </div>
+  </footer>
+
+  <script>
+    const form = document.getElementById('contactForm');
+    const statusMsg = document.getElementById('formStatus');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusMsg.textContent = 'Sending...';
+      statusMsg.className = 'status-msg';
+
+      const formData = {
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        inquiryType: document.getElementById('inquiryType').value,
+        message: document.getElementById('message').value
+      };
+
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+        const result = await response.json();
+
+        if (result.success) {
+          statusMsg.textContent = result.message;
+          statusMsg.classList.add('success');
+          form.reset();
+        } else {
+          statusMsg.textContent = result.error || 'Something went wrong.';
+          statusMsg.classList.add('error');
+        }
+      } catch (err) {
+        statusMsg.textContent = 'Unable to send message right now. Please call 8459145996.';
+        statusMsg.classList.add('error');
+      }
+    });
+  </script>
+
+</body>
+</html>

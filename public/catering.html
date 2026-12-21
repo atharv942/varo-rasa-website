@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swami Caterers - VaRo RaSa Family Restaurant</title>
+  <link rel="stylesheet" href="/public/catering.css" />
+</head>
+<body>
+
+  <!-- Header & Navigation -->
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <h1>VaRo RaSa Family Restaurant</h1>
+        <span>Operated by Swami Caterers | Mahabaleshwar</span>
+      </div>
+
+      <nav>
+        <a href="./index.html" data-page="home">Home</a>
+        <a href="./menu.html" data-page="menu">Menu</a>
+        <a href="./reserve.html" data-page="reserve">Reserve Table</a>
+        <a href="./delivery.html" data-page="delivery">Delivery</a>
+        <a href="./catering.html" class="active" data-page="catering">Catering</a>
+        <a href="./review.html" data-page="review">Reviews</a>
+        <a href="./contact.html" data-page="contact">Contact</a>
+        <a href="./admin.html" data-page="admin">Admin</a>
+        <a href="./customer.html">Customer Login</a>
+        <a href="./admin-login.html">Admin Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Catering Inquiry Section -->
+  <main class="container form-section">
+    <div class="section-header">
+      <h2 class="section-title">Swami Caterers - Event &amp; Wedding Inquiry</h2>
+      <p class="section-subtitle">
+        Authentic Veg &amp; Non-Veg catering for weddings, birthdays, corporate events, and family functions.
+      </p>
+    </div>
+
+    <form id="cateringForm" class="form-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" name="name" placeholder="Enter your full name" required />
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Contact Number</label>
+          <input type="tel" id="phone" name="phone" placeholder="e.g. 8459145996" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="eventType">Event Type</label>
+          <select id="eventType" name="eventType">
+            <option value="Wedding">Wedding</option>
+            <option value="Birthday / Anniversary">Birthday / Anniversary</option>
+            <option value="Corporate Event">Corporate Event</option>
+            <option value="Family Function">Family Function</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="eventDate">Event Date</label>
+          <input type="date" id="eventDate" name="eventDate" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="guests">Estimated Plate Count</label>
+        <input type="number" id="guests" name="guests" min="25" value="100" required />
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Menu Preferences</label>
+        <textarea id="notes" name="notes" rows="4" placeholder="Veg / Non-Veg menu requirements"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">Send Catering Inquiry</button>
+      <div id="cateringStatus" class="status-msg" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>VaRo RaSa Family Restaurant &amp; Swami Caterers | Metgutad, Mahabaleshwar, Satara, Maharashtra</p>
+    <p>Phone: 8459145996 | Email: sachindoiphode08@gmail.com</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

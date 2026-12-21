@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reserve a Table | VaRo RaSa Family Restaurant</title>
+  <link rel="stylesheet" href="reserve.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="logo">
+        <h1>VaRo RaSa</h1>
+        <span>AC Pure Veg • Operated by Swami Caterers</span>
+      </div>
+      <nav>
+        <ul class="nav-links">
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./menu.html">Menu</a></li>
+          <li><a href="reserve.html" class="active">Book Table</a></li>
+          <li><a href="./delivery.html">Delivery</a></li>
+          <li><a href="./review.html">Review</a></li>
+          <li><a href="./contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="reserve-hero">
+    <div class="hero-overlay">
+      <div class="container">
+        <span class="badge">100% Pure Vegetarian • AC Family Dining</span>
+        <h2>Reserve Your Table</h2>
+        <p>Book your table ahead of time at VaRo RaSa Family Restaurant, Metgutad, Mahabaleshwar.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="container reserve-main">
+    <div class="reserve-grid">
+      <div class="form-card">
+        <h3>Table Booking Details</h3>
+        <form id="reservationForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Full Name *</label>
+              <input type="text" id="name" name="name" placeholder="Enter your name" required />
+            </div>
+            <div class="form-group">
+              <label for="phone">Mobile Number *</label>
+              <input type="tel" id="phone" name="phone" placeholder="e.g. 9876543210" pattern="[0-9]{10}" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date">Reservation Date *</label>
+              <input type="date" id="date" name="date" required />
+            </div>
+            <div class="form-group">
+              <label for="time">Preferred Time *</label>
+              <select id="time" name="time" required>
+                <option value="">Select time slot</option>
+                <option value="12:00 PM">12:00 PM (Lunch)</option>
+                <option value="01:00 PM">01:00 PM (Lunch)</option>
+                <option value="02:00 PM">02:00 PM (Lunch)</option>
+                <option value="03:00 PM">03:00 PM (Afternoon)</option>
+                <option value="07:00 PM">07:00 PM (Dinner)</option>
+                <option value="08:00 PM">08:00 PM (Dinner)</option>
+                <option value="09:00 PM">09:00 PM (Dinner)</option>
+                <option value="10:00 PM">10:00 PM (Late Dinner)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="guests">Number of Guests *</label>
+              <select id="guests" name="guests" required>
+                <option value="2">2 Guests</option>
+                <option value="4" selected>4 Guests</option>
+                <option value="6">6 Guests</option>
+                <option value="8">8 Guests</option>
+                <option value="10+">10+ Guests (Family Group)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="seating">Seating Preference</label>
+              <select id="seating" name="seating">
+                <option value="AC Dining Hall">AC Dining Hall</option>
+                <option value="Family Booth">Family Booth</option>
+                <option value="Window Table">Window Table</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Special Requests (Optional)</label>
+            <textarea id="notes" name="notes" rows="3" placeholder="Birthday celebration, Jain food preference, high chair, etc."></textarea>
+          </div>
+
+          <button type="submit" class="btn-submit">Confirm Reservation</button>
+        </form>
+
+        <div id="confirmationBox" class="confirmation-box hidden"></div>
+      </div>
+
+      <aside class="info-card">
+        <h3>Visit VaRo RaSa</h3>
+        <p class="subtitle">Operated by Swami Caterers</p>
+        <ul class="info-list">
+          <li><strong>Location:</strong> Near Gutad Grampanchayat, Metgutad, Mahabaleshwar, Satara, Maharashtra</li>
+          <li><strong>Dining Hours:</strong> 11:30 AM – 11:00 PM (Daily)</li>
+          <li><strong>Phone:</strong> <a href="tel:8459145996">+91 84591 45996</a></li>
+          <li><strong>Email:</strong> <a href="mailto:sachindoiphode08@gmail.com">sachindoiphode08@gmail.com</a></li>
+        </ul>
+        <div class="note-banner">
+          <p>For groups larger than 12 guests or catering inquiries, please call us directly for priority arrangement.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 VaRo RaSa Family Restaurant • Operated by Swami Caterers, Mahabaleshwar</p>
+  </footer>
+
+  <script src="reserve.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login | VaRo RaSa</title>
+  <link rel="stylesheet" href="/public/adminloginstyle.css">
+</head>
+<body>
+
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <a class="auth-brand" href="/">VaRo RaSa</a>
+      <h2>Owner / Admin Login</h2>
+      <p>Sign in to manage delivery and table requests.</p>
+
+      <form id="adminLoginForm">
+        <label>
+          Username
+          <input name="username" required autocomplete="username">
+        </label>
+
+        <label>
+          Password
+          <input name="password" type="password" required autocomplete="current-password">
+        </label>
+
+        <button class="btn btn-primary" type="submit">Admin Login</button>
+        <p id="msg" class="status-msg" aria-live="polite"></p>
+      </form>
+
+      <a href="">Back to website</a>
+    </section>
+  </main>
+
+  <script src="/auth.js"></script>
+</body>
+</html>

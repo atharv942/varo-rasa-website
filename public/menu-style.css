@@ -1,0 +1,236 @@
+:root {
+  --bg-cream: #f4f2ec;
+  --card-bg: #faf9f5;
+  --sage-green: #58695a;
+  --sage-light: #8a9a8b;
+  --charcoal: #222522;
+  --text-muted: #5c635c;
+  --border-color: #dcd9d0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-image: url("./images/swami photo.jpg");
+  background-position: center;
+  background-size: 100% 100vh;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: var(--bg-cream);
+  color: var(--charcoal);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+
+.site-header {
+  text-align: center;
+  padding: 3rem 1rem 2rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.site-header h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 3.4rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.subtitle {
+  font-size: 0.85rem;
+  letter-spacing: 3px;
+  color: #faf9f5;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.divider {
+  margin: 1rem auto;
+  font-size: 1.2rem;
+  color: var(--sage-light);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.filter-btn {
+  background: transparent;
+  border: 1px solid var(--sage-green);
+  color: var(--sage-green);
+  padding: 0.5rem 1.1rem;
+  border-radius: 25px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+  background-color: var(--sage-green);
+  color: #ffffff;
+}
+
+.featured-gallery {
+  background-color: transparent;
+  max-width: 1280px;
+  margin: 2.5rem auto 1rem;
+  padding: 0 1.5rem;
+}
+
+.gallery-title {
+  text-align: center;
+  font-size: 1.1rem;
+  letter-spacing: 2.5px;
+  color: #efede6;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 1.2rem;
+}
+
+.dish-card {
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  transition: transform 0.25s ease;
+}
+
+.dish-card:hover {
+  transform: translateY(-4px);
+}
+
+.dish-card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  display: block;
+}
+
+.dish-info {
+  padding: 0.8rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dish-info h4 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #faf9f5;
+}
+
+.dish-info span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #f4f2ec;
+  white-space: nowrap;
+}
+
+.menu-container {
+  max-width: 1280px;
+  margin: 2rem auto 2.5rem;
+  padding: 0 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 2rem;
+}
+
+.menu-card {
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+.card-content {
+  padding: 1.8rem 2rem 2rem;
+}
+
+.menu-card h2 {
+  font-size: 1.15rem;
+  letter-spacing: 1.5px;
+  color: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.6rem;
+  margin-bottom: 1.2rem;
+  font-weight: 600;
+}
+
+.menu-list {
+  list-style: none;
+}
+
+.menu-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+  font-size: 0.95rem;
+}
+
+.menu-list li span:first-child {
+  font-weight: 500;
+  color: #f4f2ec;
+}
+
+.dots {
+  flex: 1;
+  border-bottom: 1px dotted #c2c0b8;
+  margin: 0 0.6rem;
+}
+
+.price {
+  font-weight: 600;
+  color: #efede6;
+  white-space: nowrap;
+}
+
+.site-footer {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  margin-top: 3rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  color: #efede6;
+}
+
+.site-footer .address {
+  margin-top: 0.5rem;
+  font-weight: 500;
+  color: #f4f2ec;
+}
+
+.site-footer .contact {
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 480px) {
+  .site-header h1 { font-size: 2.6rem; }
+  .menu-container { grid-template-columns: 1fr; }
+  .card-content { padding: 1.4rem; }
+}
+
+@media (max-width: 390px) {
+  .menu-container { padding: 0 1rem; }
+  .menu-list li { font-size: 0.88rem; }
+  .dots { margin: 0 0.35rem; }
+}

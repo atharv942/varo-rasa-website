@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account | VaRo RaSa Family Restaurant</title>
+  <link rel="stylesheet" href="./regist.css" />
+</head>
+<body>
+
+  <nav class="auth-navbar">
+    <a href="/index.html" class="logo">VaRo RaSa Family Restaurant</a>
+  </nav>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Create Customer Account</h1>
+        <p>Register with your mobile number & password</p>
+      </div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" placeholder="e.g. Atharva Jadhav" required />
+        </div>
+
+        <div class="form-group">
+          <label for="mobile">Mobile Number (Mandatory)</label>
+          <div class="phone-input-group">
+            <span class="phone-prefix">+91</span>
+            <input 
+              type="tel" 
+              id="mobile" 
+              maxlength="10" 
+              pattern="[0-9]{10}" 
+              placeholder="10-digit mobile number" 
+              required 
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Create Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            minlength="4" 
+            placeholder="Minimum 4 characters" 
+            required 
+          />
+        </div>
+
+        <button type="submit" class="btn-primary">Create Account</button>
+      </form>
+
+      <div id="statusMsg" class="status-msg"></div>
+
+      <div class="auth-footer">
+        <p>Already have an account? <a href="./customer-login.html">Log In</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const registerForm = document.getElementById('registerForm');
+    const statusMsg = document.getElementById('statusMsg');
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        fullName: document.getElementById('fullName').value.trim(),
+        mobile: document.getElementById('mobile').value.trim(),
+        password: document.getElementById('password').value
+      };
+
+      try {
+        const res = await fetch('/api/customer/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          statusMsg.textContent = 'Account created! Redirecting to Login...';
+          statusMsg.className = 'status-msg success';
+          setTimeout(() => window.location.href = '/customer-login.html', 1200);
+        } else {
+          statusMsg.textContent = data.message || 'Registration failed.';
+          statusMsg.className = 'status-msg error';
+        }
+      } catch (err) {
+        statusMsg.textContent = 'Server error. Make sure Node.js is running.';
+        statusMsg.className = 'status-msg error';
+      }
+    });
+  </script>
+</body>
+</html>
