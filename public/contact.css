@@ -308,3 +308,24 @@ h3 {
     margin-left: 0;
   }
 }
+
+@media (max-width: 768px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .navbar,
+  .navbar .container,
+  .nav-content {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .navbar .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
