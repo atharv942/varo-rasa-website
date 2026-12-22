@@ -78,7 +78,7 @@ h1, h2, h3, h4 {
 }
 
 .hero {
-    background: url(/interior3.png') center/cover no-repeat, var(--dark);
+    background: img(/interior3.png') center/cover no-repeat, var(--dark);
     min-height: 75vh;
     display: flex;
     align-items: center;
