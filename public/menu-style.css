@@ -172,11 +172,11 @@ body {
 }
 
 .menu-card {
-  background: rgba(25,27,25,0.78);
-  border: 1px solid rgba(255,255,255,0.35);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
   min-width: 0;
 }
 
