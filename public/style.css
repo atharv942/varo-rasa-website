@@ -543,3 +543,63 @@ img {
         padding: 18px;
     }
 }
+/* Mobile compact layout */
+
+@media (max-width: 768px) {
+
+    .section {
+        padding-top: 30px;
+        padding-bottom: 30px;
+    }
+
+    .section-title {
+        margin-bottom: 22px;
+    }
+
+    .hero,
+    .hero-overlay {
+        min-height: 55vh;
+    }
+
+    .highlights {
+        padding: 22px 0;
+    }
+
+    .grid-4,
+    .gallery-grid,
+    .footer-grid {
+        gap: 14px;
+    }
+
+    .menu-grid {
+        gap: 15px;
+    }
+
+    .gallery-grid img {
+        height: 180px;
+    }
+
+    .reserve-container {
+        gap: 20px;
+    }
+
+    .reserve-form {
+        padding: 18px;
+    }
+
+    .footer {
+        padding-top: 30px;
+    }
+
+    .footer-grid {
+        padding-bottom: 25px;
+    }
+
+    .hero-content h2 {
+        margin-bottom: 10px;
+    }
+
+    .hero-content p {
+        margin-bottom: 18px;
+    }
+}
