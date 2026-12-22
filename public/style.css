@@ -625,7 +625,11 @@ input, select, textarea {
     .reserve-form {
         padding: 16px;
     }
-
+@media (max-width: 768px) {
+  .hero h1 {
+    transform: translateX(-10px);
+  }
+}
     .footer-bottom {
         font-size: 12px;
     }
