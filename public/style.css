@@ -473,7 +473,7 @@ input, select, textarea {
 
     .nav-container {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
         gap: 12px;
     }
 
@@ -490,9 +490,11 @@ input, select, textarea {
     .nav-links {
         display: flex;
         flex-wrap: wrap;
-        justify-content: flex-start;
+        justify-content: flex-end;
+        align-items: center;
         gap: 12px;
         width: 100%;
+        margin-left: auto;
     }
 
     .nav-links a {
@@ -595,6 +597,15 @@ input, select, textarea {
 /* SMALL MOBILE */
 
 @media (max-width: 480px) {
+
+    .nav-links {
+        justify-content: flex-end;
+        gap: 9px;
+    }
+
+    .nav-links a {
+        font-size: 12px;
+    }
 
     .hero-content h2 {
         font-size: 1.7rem;
