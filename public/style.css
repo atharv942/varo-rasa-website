@@ -634,3 +634,15 @@ input, select, textarea {
         font-size: 12px;
     }
 }
+
+@media (max-width: 768px) {
+  .brand {
+    width: 100%;
+    text-align: left;
+  }
+
+  .brand h1 {
+    text-align: left;
+    transform: none;
+  }
+}
