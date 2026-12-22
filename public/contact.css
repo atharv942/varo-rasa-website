@@ -249,10 +249,18 @@ h3 {
 
 .map-wrapper {
   width: 100%;
+  max-width: 100%;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.map-wrapper iframe {
+  width: 100%;
+  height: 500px;
+  display: block;
+  border: 0;
 }
 
 .footer {
@@ -327,5 +335,10 @@ h3 {
   .navbar .container {
     padding-left: 12px;
     padding-right: 12px;
+  }
+}
+@media (max-width: 768px) {
+  .map-wrapper iframe {
+    height: 350px;
   }
 }
