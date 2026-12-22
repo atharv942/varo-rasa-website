@@ -273,3 +273,8 @@ h3 {
     margin-top: 20px;
   }
 }
+@media (max-width: 768px) {
+  .brand h1 {
+    transform: translateX(-20px);
+  }
+}
