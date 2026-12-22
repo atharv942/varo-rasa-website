@@ -300,10 +300,10 @@ body {
 @media (max-width: 480px) {
 
   body {
-    background-attachment: scroll;
+    background-attachment: fixed;
     background-position: center top;
     background-size: auto 100vh;
-    background-repeat: repeat-y;
+    background-repeat: no-repeat;
   }
 
   .site-header {
