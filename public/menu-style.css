@@ -78,7 +78,7 @@ body {
 }
 
 .filter-btn {
-  background: rgba(255,255,255,0.88);
+  background: transparent;
   border: 1px solid var(--sage-green);
   color: var(--sage-green);
   padding: 0.55rem 1.1rem;
@@ -91,7 +91,7 @@ body {
 
 .filter-btn:hover,
 .filter-btn.active {
-  background-color: var(--sage-green);
+  background: rgba(88,105,90,0.75);
   color: #fff;
 }
 
