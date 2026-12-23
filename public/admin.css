@@ -901,7 +901,7 @@ footer p {
 
 /* ADMIN OVERVIEW: polished five-card desktop-width layout */
 .dashboard-overview {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 14px;
   align-items: stretch;
 }
@@ -949,3 +949,7 @@ footer p {
   font-size: .7rem;
   line-height: 1.35;
 }
+
+
+/* Waiter order detail text in the separate admin section */
+.order-note { display: block; margin-top: 3px; color: #778195; font-size: .76rem; }
