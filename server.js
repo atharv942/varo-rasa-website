@@ -25,7 +25,7 @@ const pool = mysql.createPool({
 });
 
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
-const validMobile = (v) => /^\\d{10}$/.test(String(v || '').trim());
+const validMobile = (v) => /^\d{10}$/.test(String(v || '').trim());
 const first = (...values) => values.find(has);
 const nowIso = () => new Date().toISOString();
 
