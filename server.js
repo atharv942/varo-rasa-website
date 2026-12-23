@@ -292,7 +292,7 @@ app.post('/api/admin/menu', requireAdmin, async (req, res) => {
 });
 app.put('/api/admin/menu/:id', requireAdmin, async (req, res) => {
   try {
-    if (!/^\\d+$/.test(String(req.params.id))) return res.status(400).json({ success: false, message: 'Invalid menu item ID.' });
+    if (!/^\d+$/.test(String(req.params.id))) return res.status(400).json({ success: false, message: 'Invalid menu item ID.' });
     const item = validateMenuItem(req.body || {});
     if (!item) return res.status(400).json({ success: false, message: 'Please enter valid menu details.' });
     const [result] = await pool.execute('UPDATE menu_items SET category = ?, section_name = ?, item_name = ?, price = ?, description = ? WHERE id = ?', [item.category, item.section, item.name, item.price, item.description || null, req.params.id]);
@@ -302,7 +302,7 @@ app.put('/api/admin/menu/:id', requireAdmin, async (req, res) => {
 });
 app.delete('/api/admin/menu/:id', requireAdmin, async (req, res) => {
   try {
-    if (!/^\\d+$/.test(String(req.params.id))) return res.status(400).json({ success: false, message: 'Invalid menu item ID.' });
+    if (!/^\d+$/.test(String(req.params.id))) return res.status(400).json({ success: false, message: 'Invalid menu item ID.' });
     const [result] = await pool.execute('DELETE FROM menu_items WHERE id = ?', [req.params.id]);
     if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Menu item not found.' });
     return res.json({ success: true, message: 'Menu item deleted.' });
