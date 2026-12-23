@@ -760,3 +760,25 @@ input, select, textarea {
     line-height: 1.35;
     font-weight: 600;
 }
+
+
+/* HOME HEADER - MATCH CUSTOMER PROFILE LIGHT THEME */
+.navbar {
+    background: #f8f7f4;
+    color: #1a1a1a;
+    border-bottom: 2px solid rgba(197,157,95,0.55);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+.logo span { color: #6b6258; }
+.nav-links a { color: #292524; }
+.nav-links a:hover { color: var(--primary-dark); }
+.dropdown-toggle { color: #292524; }
+.dropdown-toggle:hover,
+.nav-dropdown details[open] > .dropdown-toggle { color: var(--primary-dark); }
+.dropdown-menu {
+    background: #fff;
+    border: 1px solid rgba(197,157,95,0.6);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.14);
+}
+.nav-links .dropdown-menu a { color: #292524; }
+.nav-links .dropdown-menu a:hover { background: #f8f7f4; color: var(--primary-dark); }
