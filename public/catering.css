@@ -409,7 +409,7 @@ footer p {
 nav {
   width: 100%;
   display: flex;
-  justify-content: flex-start;
+  justify-content: flex-end;
   align-items: center;
 }
 nav a {
@@ -427,7 +427,7 @@ nav a {
   }
   nav {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-end;
     flex-wrap: nowrap;
   }
   nav a {
