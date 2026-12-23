@@ -537,7 +537,8 @@ app.post('/api/customer/logout', (req, res) => {
   const token = readSessionToken(req);
   if (token) sessions.delete(token);
   clearSessionCookie(res);
-  clearCustomerCookie(res);
+  // Keep the anonymous browser customer ID so returning to the profile
+  // continues to show requests made from this browser.
   return res.json({ success: true, message: 'Logout successful.' });
 });
 
