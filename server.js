@@ -25,6 +25,7 @@ const pool = mysql.createPool({
 });
 
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
+const validMobile = (v) => /^\\d{10}$/.test(String(v || '').trim());
 const first = (...values) => values.find(has);
 const nowIso = () => new Date().toISOString();
 
@@ -86,7 +87,7 @@ function mapBooking(row) {
     name: row.customer_name,
     date: row.booking_date,
     time: row.booking_time,
-    guests: row.guests,
+    guests: row.guests ?? row.guest_id,
     createdAt: row.created_at
   };
 }
@@ -138,7 +139,7 @@ async function createBooking(req, res) {
     const b = req.body || {};
     const name = first(b.name, b.customerName, b.customer_name);
     const phone = first(b.phone);
-    if (!name || !phone) return res.status(400).json({ success: false, message: 'Name and phone are required.' });
+    if (!name || !validMobile(phone)) return res.status(400).json({ success: false, message: 'Please enter your name and a valid 10-digit mobile number.' });
 
     const date = first(b.date, b.booking_date, b.bookingDate) || null;
     const time = first(b.time, b.booking_time, b.bookingTime) || null;
@@ -165,8 +166,8 @@ async function createOrder(req, res) {
     const phone = first(b.phone);
     const address = first(b.address, b.area, b.orderType) || 'Pickup / address not provided';
     const items = first(b.items, b.orderItems, b.notes) || '';
-    if (!name || !phone || !items) {
-      return res.status(400).json({ success: false, message: 'Please enter your name, phone and order items.' });
+    if (!name || !validMobile(phone) || !items) {
+      return res.status(400).json({ success: false, message: 'Please enter your name, valid 10-digit mobile number and order items.' });
     }
     const total = safeNumber(first(b.total, b.amount), 0);
     const fullAddress = [address, first(b.area), first(b.orderType)].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' | ');
@@ -187,7 +188,7 @@ app.post('/api/catering', async (req, res) => {
     const b = req.body || {};
     const name = first(b.name, b.customerName, b.customer_name);
     const phone = first(b.phone);
-    if (!name || !phone) return res.status(400).json({ success: false, message: 'Name and phone are required.' });
+    if (!name || !validMobile(phone)) return res.status(400).json({ success: false, message: 'Please enter your name and a valid 10-digit mobile number.' });
     const details = [first(b.eventType), first(b.details), first(b.event), first(b.message)].filter(Boolean).join(' | ') || null;
     const eventDate = first(b.eventDate, b.event_date, b.date) || null;
     const guests = safeNumber(first(b.guests, b.guestCount), 0);
@@ -208,7 +209,7 @@ async function createContact(req, res) {
     const name = first(b.name, b.customerName, b.customer_name);
     const phone = first(b.phone);
     const message = first(b.message);
-    if (!name || !phone || !message) return res.status(400).json({ success: false, message: 'Please complete all required fields.' });
+    if (!name || !validMobile(phone) || !message) return res.status(400).json({ success: false, message: 'Please enter your name, a valid 10-digit mobile number and message.' });
     await pool.execute('INSERT INTO contacts (customer_name, phone, message) VALUES (?, ?, ?)', [name, phone, message]);
     return res.status(201).json({ success: true, message: 'Your message has been submitted!' });
   } catch (error) { return sendDbError(res, error); }
