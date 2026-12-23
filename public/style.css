@@ -711,3 +711,12 @@ input, select, textarea {
     .dropdown-menu { top: calc(100% + 8px); right: 0; min-width: 185px; }
     .nav-links .dropdown-menu a { font-size: 13px; }
 }
+
+
+/* DESKTOP VIEWPORT HEADER SIZE */
+.navbar { padding: 19px 0; }
+.logo h1 { font-size: 2.1rem; }
+.logo span { font-size: 0.9rem; }
+.nav-links { gap: 28px; }
+.nav-links a, .dropdown-toggle { font-size: 1.05rem; }
+.customer-logout-btn { font-size: 1rem; padding: 9px 15px; }
