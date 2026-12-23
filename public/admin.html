@@ -42,6 +42,7 @@
       <button type="button" class="overview-card" onclick="showDashboardSection('bookingsSection')"><span class="overview-icon">📅</span><span class="overview-label">Table Booking</span><strong id="bookingsCount">—</strong><small>View and update bookings</small></button>
       <button type="button" class="overview-card" onclick="showDashboardSection('contactsSection')"><span class="overview-icon">✉️</span><span class="overview-label">Contact Inquiry</span><strong id="contactsCount">—</strong><small>View customer messages</small></button>
       <button type="button" class="overview-card" onclick="showDashboardSection('ordersSection')"><span class="overview-icon">🛵</span><span class="overview-label">Delivery</span><strong id="ordersCount">—</strong><small>Track customer orders</small></button>
+      <button type="button" class="overview-card" onclick="showDashboardSection('waiterOrdersSection')"><span class="overview-icon">🍽️</span><span class="overview-label">Waiter Orders</span><strong id="waiterOrdersCount">—</strong><small>Manage dine-in orders</small></button>
       <button type="button" class="overview-card" onclick="showDashboardSection('cateringSection')"><span class="overview-icon">🎉</span><span class="overview-label">Catering</span><strong id="cateringCount">—</strong><small>Manage event requests</small></button>
       <button type="button" class="overview-card" onclick="showDashboardSection('manageMenu')"><span class="overview-icon">🍽️</span><span class="overview-label">Menu</span><strong id="menuCount">—</strong><small>Manage dishes and prices</small></button>
     </section>
@@ -129,6 +130,18 @@
       </div>
     </section>
 
+    <!-- Waiter Orders Section -->
+    <section class="dashboard-card" id="waiterOrdersSection" hidden>
+      <h3>Waiter Orders</h3>
+      <p class="card-hint">Dine-in orders submitted by waiters, grouped by table number.</p>
+      <div class="table-wrap">
+        <table id="waiterOrdersTable">
+          <thead><tr><th>Table</th><th>Items &amp; Instructions</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Contact Inquiries Section -->
     <section class="dashboard-card" id="contactsSection" hidden>
       <h3>Contact Inquiries</h3>
@@ -182,7 +195,7 @@
   <!-- Admin Dashboard Script -->
   <script>
     function showDashboardSection(sectionId) {
-      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'cateringSection', 'contactsSection'];
+      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'waiterOrdersSection', 'cateringSection', 'contactsSection'];
       document.getElementById('dashboardOverview').hidden = true;
       document.getElementById('dashboardGuide').hidden = true;
       document.getElementById('sectionToolbar').hidden = false;
@@ -191,7 +204,7 @@
     }
 
     function showDashboardOverview() {
-      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'cateringSection', 'contactsSection'];
+      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'waiterOrdersSection', 'cateringSection', 'contactsSection'];
       sections.forEach(id => { document.getElementById(id).hidden = true; });
       document.getElementById('dashboardOverview').hidden = false;
       document.getElementById('dashboardGuide').hidden = false;
@@ -210,6 +223,17 @@
       location.href = "/admin-login.html";
     }
 
+    function formatOrderItems(value) {
+      try {
+        const items = JSON.parse(value);
+        if (!Array.isArray(items)) return escapeHtml(value);
+        return items.map(item => {
+          const note = item.specialInstructions ? `<small class="order-note">Note: ${escapeHtml(item.specialInstructions)}</small>` : '';
+          return `<div><strong>${escapeHtml(item.name)}</strong> × ${escapeHtml(item.quantity)} <span>₹${escapeHtml(item.unitPrice)}</span>${note}</div>`;
+        }).join('');
+      } catch (_) { return escapeHtml(value); }
+    }
+
     async function loadAdmin() {
       try {
         const sessionRes = await fetch('/api/admin/session', { credentials: 'same-origin' });
@@ -217,16 +241,34 @@
           location.replace('/admin-login.html');
           return;
         }
-        const types = ['bookings', 'orders', 'catering', 'contacts'];
+        const types = ['bookings', 'orders', 'waiter-orders', 'catering', 'contacts'];
         await loadMenuAdmin();
         for (const t of types) {
           const res = await fetch('/api/' + t, { credentials: 'same-origin' });
           if (res.status === 401) { location.replace('/admin-login.html'); return; }
           if (!res.ok) throw new Error('Could not load ' + t + ' data.');
           const rows = await res.json();
-          const count = document.getElementById(t + 'Count');
+          const countId = t === 'waiter-orders' ? 'waiterOrdersCount' : t + 'Count';
+          const count = document.getElementById(countId);
           if (count) count.textContent = rows.length;
-          const tbody = document.querySelector('#' + t + 'Table tbody');
+          const tableId = t === 'waiter-orders' ? 'waiterOrdersTable' : t + 'Table';
+          const tbody = document.querySelector('#' + tableId + ' tbody');
+          if (t === 'waiter-orders') {
+            tbody.innerHTML = rows.map(r => {
+              const id = Number(r.id);
+              if (!Number.isSafeInteger(id) || id < 1) return '';
+              const statuses = ['Pending', 'Confirmed', 'Completed'];
+              const options = statuses.map(s => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('');
+              return `<tr>
+                <td><strong>Table ${escapeHtml(r.tableNumber || '')}</strong></td>
+                <td>${formatOrderItems(r.items)}</td>
+                <td><strong>₹${escapeHtml(r.total)}</strong></td>
+                <td><select class="status-select" onchange="updateStatus('waiter-orders', ${id}, this.value)">${options}</select></td>
+                <td><button class="btn-danger" onclick="deleteRow('waiter-orders', ${id})">Delete</button></td>
+              </tr>`;
+            }).join('');
+            continue;
+          }
           tbody.innerHTML = rows.map(r => {
             let middleCells = '';
             if (t === 'contacts') {
