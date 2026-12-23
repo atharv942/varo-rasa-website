@@ -395,3 +395,43 @@ footer p {
     font-size: 1.4rem;
   }
 }
+
+/* CATERING PAGE: keep Home and Menu at opposite ends */
+.nav-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.brand {
+  text-align: center;
+}
+nav {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+nav a {
+  padding: 7px 14px;
+}
+@media (max-width: 768px) {
+  .nav-inner {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .brand {
+    text-align: center;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  nav a {
+    font-size: 0.85rem;
+    padding: 7px 10px;
+  }
+}
