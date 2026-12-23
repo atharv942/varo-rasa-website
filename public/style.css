@@ -714,9 +714,9 @@ input, select, textarea {
 
 
 /* DESKTOP VIEWPORT HEADER SIZE */
-.navbar { padding: 19px 0; }
-.logo h1 { font-size: 2.1rem; }
-.logo span { font-size: 0.9rem; }
-.nav-links { gap: 28px; }
-.nav-links a, .dropdown-toggle { font-size: 1.05rem; }
-.customer-logout-btn { font-size: 1rem; padding: 9px 15px; }
+.navbar { padding: 24px 0; }
+.logo h1 { font-size: 2.3rem; }
+.logo span { font-size: 1rem; }
+.nav-links { gap: 30px; }
+.nav-links a, .dropdown-toggle { font-size: 1.15rem; }
+.customer-logout-btn { font-size: 1.08rem; padding: 10px 17px; }
