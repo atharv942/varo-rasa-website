@@ -212,3 +212,48 @@ tr:hover { background: #f7f0e4 !important; }
     border-radius: 12px !important;
   }
 }
+
+/* Admin login's legacy inline black theme is intentionally harmonized here too. */
+body.admin-login-page {
+  background: var(--site-cream) !important;
+  color: var(--site-ink) !important;
+}
+.admin-login-page .auth-wrap {
+  background: radial-gradient(circle at top right, #f2e5cb, #fbf7ef 65%) !important;
+}
+.admin-login-page .auth-card {
+  background: var(--site-card) !important;
+  color: var(--site-ink) !important;
+  border: 1px solid var(--site-border) !important;
+  box-shadow: var(--site-shadow) !important;
+}
+.admin-login-page .auth-brand,
+.admin-login-page .auth-card h2 { color: var(--site-green) !important; }
+.admin-login-page .auth-card > p,
+.admin-login-page .auth-card > a:last-child { color: var(--site-muted) !important; }
+.admin-login-page .auth-card label {
+  color: #3e4b3d !important;
+  background: #f7f0e4 !important;
+  border: 1px solid var(--site-border) !important;
+}
+.admin-login-page .auth-card input {
+  background: #fffefa !important;
+  color: var(--site-ink) !important;
+  border: 1px solid #d9cfbd !important;
+}
+.admin-login-page .auth-card input:focus {
+  background: #fffefa !important;
+  border-color: var(--site-gold) !important;
+  box-shadow: 0 0 0 3px rgba(194,138,61,.15) !important;
+}
+.admin-login-page .auth-card input::placeholder { color: #929486 !important; }
+.admin-login-page .auth-card .btn-primary {
+  background: linear-gradient(135deg, #d5a45f, #bd8438) !important;
+  color: #243126 !important;
+}
+.admin-login-page .auth-card .btn-primary:hover {
+  background: #e4b875 !important;
+  color: #243126 !important;
+}
+.admin-login-page .status-msg { color: #946326 !important; }
+.admin-login-page a:hover { color: #956323 !important; }
