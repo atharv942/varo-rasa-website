@@ -782,3 +782,39 @@ input, select, textarea {
 }
 .nav-links .dropdown-menu a { color: #292524; }
 .nav-links .dropdown-menu a:hover { background: #f8f7f4; color: var(--primary-dark); }
+
+
+/* HOME HEADER + AMBIANCE SECTION - DARK THEME */
+.navbar {
+    background: #111111;
+    color: #ffffff;
+    border-bottom: 2px solid rgba(197,157,95,0.65);
+    box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+}
+.logo span { color: #cccccc; }
+.nav-links a,
+.dropdown-toggle { color: #ffffff; }
+.nav-links a:hover,
+.dropdown-toggle:hover,
+.nav-dropdown details[open] > .dropdown-toggle { color: var(--primary); }
+.dropdown-menu {
+    background: #1a1a1a;
+    border: 1px solid rgba(197,157,95,0.6);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+}
+.nav-links .dropdown-menu a { color: #ffffff; }
+.nav-links .dropdown-menu a:hover {
+    background: rgba(197,157,95,0.14);
+    color: var(--primary);
+}
+
+#about {
+    background: #111111;
+    color: #ffffff;
+}
+#about .section-title h2 { color: var(--primary); }
+#about .section-title p { color: #d0d0d0; }
+#about .gallery-grid img {
+    border: 1px solid rgba(197,157,95,0.45);
+    box-shadow: 0 5px 18px rgba(0,0,0,0.35);
+}
