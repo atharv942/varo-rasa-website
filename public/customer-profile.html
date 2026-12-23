@@ -46,6 +46,30 @@
       .profile-meta div{align-items:flex-start;flex-direction:column;gap:2px}
     }
 
+    /* CUSTOMER PROFILE - MOBILE-ONLY COMPACT HEADER */
+    @media(max-width:768px){
+      body .navbar{padding:9px 0}
+      body .navbar .nav-container{gap:7px}
+      body .navbar .logo h1{font-size:1.55rem;line-height:1.1}
+      body .navbar .logo span{font-size:.7rem}
+      body .navbar .nav-links{gap:10px}
+      body .navbar .nav-links a{font-size:.85rem}
+    }
+
+    /* CUSTOMER PROFILE - MOBILE-ONLY COMPACT ACTION BUTTONS */
+    @media(max-width:768px){
+      .profile-actions{gap:7px;margin-top:12px}
+      .profile-actions a,.profile-actions button{
+        width:100%;
+        min-width:0;
+        min-height:36px;
+        padding:7px 12px;
+        font-size:.88rem;
+        line-height:1.2;
+        border-radius:5px;
+      }
+    }
+
     /* CUSTOMER PROFILE - BLACK & GOLD THEME */
     body{background:#111;color:#eee}
     .profile-wrap{background:#111;color:#eee}
