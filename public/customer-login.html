@@ -52,6 +52,7 @@
 
       <div class="auth-footer">
         <p>New to VaRo RaSa? <a href="./regist.html">Create an Account</a></p>
+        <p><a href="/admin-login.html">Admin Login</a></p>
       </div>
     </div>
   </main>
@@ -74,7 +75,7 @@
         const data = await res.json();
 
         if (res.ok) {
-          localStorage.setItem('varoCustomer', JSON.stringify(data.customer));
+          // Authentication uses the server's HttpOnly session cookie; no credentials are stored in localStorage.
           statusMsg.textContent = `Welcome back, ${data.customer.fullName}! Redirecting...`;
           statusMsg.className = 'status-msg success';
           setTimeout(() => window.location.href = '/index.html', 1200);

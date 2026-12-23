@@ -100,7 +100,7 @@
 
         <div class="form-group">
           <label for="phone">Phone Number *</label>
-          <input type="tel" id="phone" name="phone" placeholder="e.g. 9876543210" required />
+          <input type="tel" id="phone" name="phone" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="e.g. 9876543210" required />
         </div>
 
         <div class="form-group">
@@ -176,7 +176,7 @@
           statusMsg.classList.add('success');
           form.reset();
         } else {
-          statusMsg.textContent = result.error || 'Something went wrong.';
+          statusMsg.textContent = result.message || result.error || 'Something went wrong.';
           statusMsg.classList.add('error');
         }
       } catch (err) {

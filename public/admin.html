@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard - VaRo RaSa Family Restaurant</title>
-  <link rel="stylesheet" href="/public/admin.css" />
+  <link rel="stylesheet" href="/admin.css" />
 </head>
 <body>
 
@@ -45,6 +45,38 @@
         <button class="btn btn-secondary" onclick="exportCSV('bookings')">Export Bookings CSV</button>
       </div>
     </div>
+
+    <!-- Manage Menu -->
+    <section class="dashboard-card" id="manageMenu">
+      <h3>Manage Menu</h3>
+      <form id="menuForm" class="menu-admin-form">
+        <input type="hidden" id="menuItemId" />
+        <label>Category
+          <select id="menuCategory" required>
+            <option value="breakfast">Breakfast</option>
+            <option value="starters">Starters</option>
+            <option value="mains">Main Course</option>
+            <option value="rice-breads">Rice &amp; Breads</option>
+            <option value="desserts-drinks">Desserts &amp; Drinks</option>
+          </select>
+        </label>
+        <label>Section name<input id="menuSection" maxlength="120" required placeholder="e.g. SOUP" /></label>
+        <label>Dish name<input id="menuName" maxlength="180" required placeholder="Dish name" /></label>
+        <label>Price (₹)<input id="menuPrice" maxlength="80" required placeholder="e.g. 150 or 150 / 180" /></label>
+        <label>Description<input id="menuDescription" maxlength="500" placeholder="Optional description" /></label>
+        <div class="menu-form-actions">
+          <button class="btn btn-primary" type="submit" id="menuSaveButton">Add Menu Item</button>
+          <button class="btn btn-secondary" type="button" onclick="resetMenuForm()">Clear</button>
+        </div>
+      </form>
+      <p id="menuMessage" role="status" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table id="menuTable">
+          <thead><tr><th>Category</th><th>Section</th><th>Dish</th><th>Price</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
 
     <!-- Table Bookings Section -->
     <section class="dashboard-card">
@@ -116,93 +148,174 @@
 
   <!-- Admin Dashboard Script -->
   <script>
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+    }
+
     async function adminLogout() {
-      await fetch("/api/logout", { method: "POST" });
-      location.href = "/admin-login";
+      await fetch("/api/logout", { method: "POST", credentials: "same-origin" });
+      location.href = "/admin-login.html";
     }
 
     async function loadAdmin() {
-      const types = ['bookings', 'orders', 'catering'];
-
-      for (const t of types) {
-        const res = await fetch('/api/' + t);
-        const rows = await res.json();
-        const tbody = document.querySelector('#' + t + 'Table tbody');
-
-        tbody.innerHTML = rows.map(r => {
-          let middleCells = '';
-
-          if (t === 'bookings') {
-            middleCells = `
-              <td>${r.date} ${r.time}</td>
-              <td>${r.guests}</td>
-            `;
-          } else if (t === 'orders') {
-            middleCells = `
-              <td>${r.address}</td>
-              <td>${r.items}</td>
-            `;
-          } else {
-            middleCells = `
-              <td>${r.eventType}</td>
-              <td>${r.eventDate}</td>
-              <td>${r.guests} plates</td>
-            `;
-          }
-
-          return `
-            <tr>
-              <td><strong>${r.name}</strong></td>
-              <td>${r.phone}</td>
+      try {
+        const sessionRes = await fetch('/api/admin/session', { credentials: 'same-origin' });
+        if (!sessionRes.ok) {
+          location.replace('/admin-login.html');
+          return;
+        }
+        const types = ['bookings', 'orders', 'catering'];
+        await loadMenuAdmin();
+        for (const t of types) {
+          const res = await fetch('/api/' + t, { credentials: 'same-origin' });
+          if (res.status === 401) { location.replace('/admin-login.html'); return; }
+          if (!res.ok) throw new Error('Could not load ' + t + ' data.');
+          const rows = await res.json();
+          const tbody = document.querySelector('#' + t + 'Table tbody');
+          tbody.innerHTML = rows.map(r => {
+            let middleCells = '';
+            if (t === 'bookings') {
+              middleCells = `<td>${escapeHtml(r.date)} ${escapeHtml(r.time)}</td><td>${escapeHtml(r.guests)}</td>`;
+            } else if (t === 'orders') {
+              middleCells = `<td>${escapeHtml(r.address)}</td><td>${escapeHtml(r.items)}</td>`;
+            } else {
+              middleCells = `<td>${escapeHtml(r.eventType)}</td><td>${escapeHtml(r.eventDate)}</td><td>${escapeHtml(r.guests)} plates</td>`;
+            }
+            const id = Number(r.id);
+            if (!Number.isSafeInteger(id) || id < 1) return '';
+            const statuses = ['Pending', 'Confirmed', 'Completed'];
+            const options = statuses.map(s => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('');
+            return `<tr>
+              <td><strong>${escapeHtml(r.name)}</strong></td>
+              <td>${escapeHtml(r.phone)}</td>
               ${middleCells}
-              <td>
-                <select class="status-select" onchange="updateStatus('${t}', ${r.id}, this.value)">
-                  <option ${r.status === 'Pending' ? 'selected' : ''}>Pending</option>
-                  <option ${r.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
-                  <option ${r.status === 'Completed' ? 'selected' : ''}>Completed</option>
-                </select>
-              </td>
-              <td>
-                <button class="btn-danger" onclick="deleteRow('${t}', ${r.id})">Delete</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
+              <td><select class="status-select" onchange="updateStatus('${t}', ${id}, this.value)">${options}</select></td>
+              <td><button class="btn-danger" onclick="deleteRow('${t}', ${id})">Delete</button></td>
+            </tr>`;
+          }).join('');
+        }
+      } catch (error) {
+        alert(error.message || 'Unable to load admin data. Please refresh.');
       }
     }
 
+    function resetMenuForm() {
+      document.getElementById('menuForm').reset();
+      document.getElementById('menuItemId').value = '';
+      document.getElementById('menuSaveButton').textContent = 'Add Menu Item';
+    }
+
+    async function loadMenuAdmin() {
+      const res = await fetch('/api/admin/menu', { credentials: 'same-origin' });
+      if (res.status === 401) { location.replace('/admin-login.html'); return; }
+      if (!res.ok) throw new Error('Could not load menu items.');
+      const items = await res.json();
+      const tbody = document.querySelector('#menuTable tbody');
+      tbody.innerHTML = items.map(item => `<tr>
+        <td>${escapeHtml(item.category)}</td>
+        <td>${escapeHtml(item.section)}</td>
+        <td>${escapeHtml(item.name)}</td>
+        <td>₹${escapeHtml(item.price)}</td>
+        <td>
+          <button class="btn btn-secondary" type="button" onclick="editMenuItem(${Number(item.id)})">Edit</button>
+          <button class="btn-danger" type="button" onclick="deleteMenuItem(${Number(item.id)})">Delete</button>
+        </td>
+      </tr>`).join('');
+      window.adminMenuItems = items;
+    }
+
+    function editMenuItem(id) {
+      const item = (window.adminMenuItems || []).find(row => Number(row.id) === id);
+      if (!item) return;
+      document.getElementById('menuItemId').value = item.id;
+      document.getElementById('menuCategory').value = item.category;
+      document.getElementById('menuSection').value = item.section;
+      document.getElementById('menuName').value = item.name;
+      document.getElementById('menuPrice').value = item.price;
+      document.getElementById('menuDescription').value = item.description || '';
+      document.getElementById('menuSaveButton').textContent = 'Update Menu Item';
+      document.getElementById('manageMenu').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.getElementById('menuForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const id = document.getElementById('menuItemId').value;
+      const payload = {
+        category: document.getElementById('menuCategory').value,
+        section: document.getElementById('menuSection').value.trim(),
+        name: document.getElementById('menuName').value.trim(),
+        price: document.getElementById('menuPrice').value.trim(),
+        description: document.getElementById('menuDescription').value.trim()
+      };
+      const res = await fetch(id ? '/api/admin/menu/' + id : '/api/admin/menu', {
+        method: id ? 'PUT' : 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json().catch(() => ({}));
+      const message = document.getElementById('menuMessage');
+      message.textContent = result.message || (res.ok ? 'Saved.' : 'Could not save menu item.');
+      if (!res.ok) return;
+      resetMenuForm();
+      await loadMenuAdmin();
+    });
+
+    async function deleteMenuItem(id) {
+      if (!confirm('Delete this menu item?')) return;
+      const res = await fetch('/api/admin/menu/' + id, { method: 'DELETE', credentials: 'same-origin' });
+      const result = await res.json().catch(() => ({}));
+      document.getElementById('menuMessage').textContent = result.message || (res.ok ? 'Deleted.' : 'Delete failed.');
+      if (res.ok) await loadMenuAdmin();
+    }
+
     async function updateStatus(type, id, status) {
-      await fetch(`/api/${type}/${id}`, {
-        method: 'PUT',
+      const res = await fetch(`/api/${type}/${id}`, {
+        method: 'PUT', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
       });
+      if (!res.ok) {
+        const result = await res.json().catch(() => ({}));
+        alert(result.message || 'Status update failed.');
+        loadAdmin();
+      }
     }
 
     async function deleteRow(type, id) {
       if (!confirm('Are you sure you want to delete this record?')) return;
-      await fetch(`/api/${type}/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/${type}/${id}`, { method: 'DELETE', credentials: 'same-origin' });
+      if (!res.ok) {
+        const result = await res.json().catch(() => ({}));
+        alert(result.message || 'Delete failed.');
+        return;
+      }
       loadAdmin();
     }
 
     async function exportCSV(type) {
-      const res = await fetch('/api/' + type);
+      const res = await fetch('/api/' + type, { credentials: 'same-origin' });
+      if (!res.ok) {
+        const result = await res.json().catch(() => ({}));
+        return alert(result.message || 'Could not export data.');
+      }
       const rows = await res.json();
       if (!rows.length) return alert('No data to export');
-
       const keys = Object.keys(rows[0]);
       const csv = [
-        keys.join(','),
-        ...rows.map(r => keys.map(k => `"${String(r[k] || '').replace(/"/g, '""')}"`).join(','))
-      ].join('\n');
-
-      const blob = new Blob([csv], { type: 'text/csv' });
+        keys.map(k => `"${String(k).replace(/"/g, '""')}"`).join(','),
+        ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))
+      ].join('\\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `varo-rasa-${type}.csv`;
       a.click();
+      URL.revokeObjectURL(url);
     }
-
     document.addEventListener('DOMContentLoaded', loadAdmin);
   </script>
   <script src="/app.js"></script>

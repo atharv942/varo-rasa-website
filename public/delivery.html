@@ -107,7 +107,7 @@
         <div class="form-row">
           <div class="form-group">
             <label for="phone">Mobile Number *</label>
-            <input type="tel" id="phone" placeholder="e.g. 9876543210" required />
+            <input type="tel" id="phone" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="e.g. 9876543210" required />
           </div>
 
           <div class="form-group">
@@ -199,7 +199,7 @@
           areaGroup.style.display = 'block';
           addressGroup.style.display = 'block';
         } else {
-          orderStatus.textContent = data.error || 'Could not submit order.';
+          orderStatus.textContent = data.message || data.error || 'Could not submit order.';
           orderStatus.classList.add('error');
         }
       } catch (err) {

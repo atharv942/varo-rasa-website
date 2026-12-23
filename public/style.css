@@ -648,3 +648,23 @@ input, select, textarea {
         font-size: 12px;
     }
 }
+
+/* CUSTOMER ACCOUNT ACTIONS */
+.customer-logout-btn {
+    border: 1px solid var(--primary);
+    border-radius: 5px;
+    padding: 7px 13px;
+    background: transparent;
+    color: var(--primary);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.customer-logout-btn:hover {
+    background: var(--primary);
+    color: var(--darker);
+}
+.customer-logout-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
