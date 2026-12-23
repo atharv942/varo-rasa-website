@@ -1,3 +1,18 @@
+function getVaRoCustomerKey() {
+  const storageKey = 'varoCustomerKey';
+  let key = localStorage.getItem(storageKey);
+  if (!/^[a-f0-9-]{36}$/i.test(key || '')) {
+    key = (window.crypto && typeof window.crypto.randomUUID === 'function')
+      ? window.crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const r = Math.random() * 16 | 0;
+          return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+        });
+    localStorage.setItem(storageKey, key);
+  }
+  return key.toLowerCase();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const dateInput = document.getElementById('date');
   const today = new Date().toISOString().split('T')[0];
@@ -17,7 +32,8 @@ document.addEventListener('DOMContentLoaded', () => {
       time: document.getElementById('time').value,
       guests: document.getElementById('guests').value,
       seating: document.getElementById('seating').value,
-      notes: document.getElementById('notes').value.trim()
+      notes: document.getElementById('notes').value.trim(),
+      customerKey: getVaRoCustomerKey()
     };
 
     try {
