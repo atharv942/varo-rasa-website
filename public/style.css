@@ -747,3 +747,16 @@ input, select, textarea {
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(0,0,0,0.38);
 }
+
+
+/* HOME PAGE MORE DROPDOWN - LARGER AND EASIER TO READ */
+.dropdown-menu {
+    min-width: 230px;
+    padding: 12px 0;
+}
+.nav-links .dropdown-menu a {
+    padding: 13px 20px;
+    font-size: 1.1rem;
+    line-height: 1.35;
+    font-weight: 600;
+}
