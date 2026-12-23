@@ -45,20 +45,7 @@
   <script>
     const statusEl = document.getElementById('profileStatus');
     const requestsEl = document.getElementById('requestsList');
-    function getCustomerKey() {
-      const storageKey = 'varoCustomerKey';
-      let key = localStorage.getItem(storageKey);
-      if (!/^[a-f0-9-]{36}$/i.test(key || '')) {
-        key = (window.crypto && typeof window.crypto.randomUUID === 'function')
-          ? window.crypto.randomUUID()
-          : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-              const r = Math.random() * 16 | 0;
-              return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
-            });
-        localStorage.setItem(storageKey, key);
-      }
-      return key.toLowerCase();
-    }
+
     function addText(parent, tag, value, className) {
       const el = document.createElement(tag);
       if (className) el.className = className;
@@ -106,8 +93,7 @@
     }
     async function loadProfile() {
       try {
-        const key = getCustomerKey();
-        const response = await fetch('/api/customer/profile?customerKey=' + encodeURIComponent(key), { credentials: 'same-origin' });
+        const response = await fetch('/api/customer/profile', { credentials: 'same-origin' });
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || 'Could not load profile.');
         document.getElementById('profileName').textContent = data.customer.fullName || 'Customer';
