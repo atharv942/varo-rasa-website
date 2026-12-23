@@ -555,3 +555,28 @@ nav a:hover, nav a.active { color: var(--primary); }
 .footer { background: #080808; color: #d8d0c4; border-top: 1px solid var(--border); }
 .status-msg.success { color: #86d39a; }
 .status-msg.error { color: #ff8b8b; }
+
+
+/* DELIVERY INFO QUICK ACTIONS - IMPROVED TEXT CONTRAST */
+.info-card .quick-actions a.btn-primary,
+.info-card .quick-actions a.btn-primary:visited {
+  background: #d5ad6b;
+  color: #111111 !important;
+  border: 1px solid #d5ad6b;
+  font-weight: 700;
+}
+.info-card .quick-actions a.btn-primary:hover {
+  background: #e2c184;
+  color: #080808 !important;
+}
+.info-card .quick-actions a.btn-whatsapp,
+.info-card .quick-actions a.btn-whatsapp:visited {
+  background: #176b3a;
+  color: #ffffff !important;
+  border: 1px solid #2b985b;
+  font-weight: 700;
+}
+.info-card .quick-actions a.btn-whatsapp:hover {
+  background: #20834a;
+  color: #ffffff !important;
+}
