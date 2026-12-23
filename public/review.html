@@ -7,13 +7,12 @@
   <link rel="stylesheet" href="review.css" />
 
   <script>
-    // Wait until the page navigation exists before updating Contact links.
-    document.addEventListener("DOMContentLoaded", () => {
-      if (window.matchMedia("(max-width: 768px)").matches) {
-        document.querySelectorAll('a[href*="contact.html"]').forEach((link) => {
-          link.href = "./contact.html#send-an-inquiry";
-        });
-      }
+    // On mobile, intercept every existing Contact link and open the inquiry form.
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest?.('a[href*="contact.html"]');
+      if (!link || window.screen.width > 768) return;
+      event.preventDefault();
+      window.location.href = new URL("./contact.html#send-an-inquiry", window.location.href).href;
     });
   </script>
 </head>
