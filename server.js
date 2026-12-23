@@ -282,8 +282,15 @@ async function ensureSupportTables() {
     customer_name VARCHAR(150) NOT NULL,
     phone VARCHAR(30) NOT NULL,
     message TEXT NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+    customer_key CHAR(36) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_contacts_customer_key (customer_key)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  for (const [column, definition] of [['status', "VARCHAR(20) NOT NULL DEFAULT 'Pending'"], ['customer_key', 'CHAR(36) NULL']]) {
+    const [found] = await pool.execute('SELECT COUNT(*) AS total FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', ['contacts', column]);
+    if (Number(found[0].total) === 0) await pool.query(`ALTER TABLE contacts ADD COLUMN ${column} ${definition}`);
+  }
 
   await pool.query(`CREATE TABLE IF NOT EXISTS reviews (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -436,7 +443,8 @@ async function createContact(req, res) {
     const phone = first(b.phone);
     const message = first(b.message);
     if (!name || !validMobile(phone) || !message) return res.status(400).json({ success: false, message: 'Please enter your name, a valid 10-digit mobile number and message.' });
-    await pool.execute('INSERT INTO contacts (customer_name, phone, message) VALUES (?, ?, ?)', [name, phone, message]);
+    const customerKey = getOrCreateCustomerKey(req, res);
+    await pool.execute("INSERT INTO contacts (customer_name, phone, message, status, customer_key) VALUES (?, ?, ?, 'Pending', ?)", [name, phone, message, customerKey]);
     return res.status(201).json({ success: true, message: 'Your message has been submitted!' });
   } catch (error) { return sendDbError(res, error); }
 }
@@ -520,14 +528,16 @@ app.get('/api/customer/profile', async (req, res) => {
     const [bookings] = await pool.execute('SELECT id, customer_name AS name, booking_date AS date, booking_time AS time, guests, status, created_at AS createdAt FROM bookings WHERE customer_key = ? ORDER BY id DESC', [customerKey]);
     const [orders] = await pool.execute('SELECT id, customer_name AS name, items, address, total, status, created_at AS createdAt FROM orders WHERE customer_key = ? ORDER BY id DESC', [customerKey]);
     const [catering] = await pool.execute('SELECT id, customer_name AS name, details, event_date AS eventDate, guests, status, created_at AS createdAt FROM catering WHERE customer_key = ? ORDER BY id DESC', [customerKey]);
-    const all = [...bookings, ...orders, ...catering].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    const [contacts] = await pool.execute('SELECT id, customer_name AS name, phone, message, status, created_at AS createdAt FROM contacts WHERE customer_key = ? ORDER BY id DESC', [customerKey]);
+    const all = [...bookings, ...orders, ...catering, ...contacts].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     return res.json({
       success: true,
       customer: { id: customerKey.slice(0, 8).toUpperCase(), fullName: all[0]?.name || 'Customer' },
       requests: {
         bookings: bookings.map(row => ({ ...row, type: 'Table Booking' })),
         orders: orders.map(row => ({ ...row, type: 'Food Order' })),
-        catering: catering.map(row => ({ ...row, type: 'Catering Inquiry' }))
+        catering: catering.map(row => ({ ...row, type: 'Catering Inquiry' })),
+        contacts: contacts.map(row => ({ ...row, type: 'Contact Inquiry' }))
       },
       totalRequests: all.length
     });
@@ -556,13 +566,13 @@ app.get('/api/catering', requireAdmin, async (req, res) => {
   catch (error) { return sendDbError(res, error); }
 });
 app.get('/api/contacts', requireAdmin, async (req, res) => {
-  try { const [rows] = await pool.query('SELECT id, customer_name AS name, phone, message, created_at AS createdAt FROM contacts ORDER BY id DESC'); return res.json(rows); }
+  try { const [rows] = await pool.query('SELECT id, customer_name AS name, phone, message, status, created_at AS createdAt FROM contacts ORDER BY id DESC'); return res.json(rows); }
   catch (error) { return sendDbError(res, error); }
 });
 
 app.put('/api/:type/:id', requireAdmin, async (req, res) => {
   try {
-    const allowed = { bookings: 'bookings', orders: 'orders', catering: 'catering' };
+    const allowed = { bookings: 'bookings', orders: 'orders', catering: 'catering', contacts: 'contacts' };
     const table = allowed[req.params.type];
     if (!table) return res.status(404).json({ success: false, message: 'Invalid record type.' });
     const status = first(req.body.status);
@@ -575,7 +585,7 @@ app.put('/api/:type/:id', requireAdmin, async (req, res) => {
     const [result] = await pool.execute(`UPDATE ${table} SET status = ? WHERE id = ?`, [status, req.params.id]);
     if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Record not found.' });
     const [rows] = await pool.execute(`SELECT * FROM ${table} WHERE id = ?`, [req.params.id]);
-    const record = table === 'bookings' ? mapBooking(rows[0]) : table === 'orders' ? mapOrder(rows[0]) : mapCatering(rows[0]);
+    const record = table === 'bookings' ? mapBooking(rows[0]) : table === 'orders' ? mapOrder(rows[0]) : table === 'catering' ? mapCatering(rows[0]) : rows[0];
     return res.json({ success: true, record });
   } catch (error) { return sendDbError(res, error); }
 });
