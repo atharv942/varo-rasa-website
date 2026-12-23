@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const path = require('path');
 const crypto = require('crypto');
@@ -8,6 +10,26 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
+
+// Customer entry flow: registration -> login -> existing home page.
+app.use((req, res, next) => {
+  const session = getSession(req);
+  const isHome = req.path === '/' || req.path === '/index.html';
+  const isCustomerEntry = req.path === '/regist.html' || req.path === '/customer-login.html';
+
+  if (isHome) {
+    if (session && session.role === 'customer') return next();
+    if (session && session.role === 'admin') return res.redirect('/admin.html');
+    return res.redirect('/regist.html');
+  }
+
+  if (isCustomerEntry && session && session.role === 'customer') {
+    return res.redirect('/index.html');
+  }
+
+  next();
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Keep database credentials in your hosting provider's Environment Variables.
@@ -113,8 +135,8 @@ async function ensureMenuTable() {
     price VARCHAR(80) NOT NULL,
     description VARCHAR(500) NULL,
     is_available TINYINT(1) NOT NULL DEFAULT 1,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NULL,
     INDEX idx_menu_category_available (category, is_available)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
   const [countRows] = await pool.query('SELECT COUNT(*) AS total FROM menu_items');
@@ -239,7 +261,7 @@ async function ensureSupportTables() {
     customer_name VARCHAR(150) NOT NULL,
     phone VARCHAR(30) NOT NULL,
     message TEXT NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 
   await pool.query(`CREATE TABLE IF NOT EXISTS reviews (
@@ -247,7 +269,7 @@ async function ensureSupportTables() {
     customer_name VARCHAR(150) NOT NULL,
     comment TEXT NOT NULL,
     rating TINYINT UNSIGNED NOT NULL DEFAULT 5,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 
   await pool.query(`CREATE TABLE IF NOT EXISTS customers (
@@ -255,7 +277,7 @@ async function ensureSupportTables() {
     full_name VARCHAR(150) NOT NULL,
     mobile VARCHAR(10) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 }
 
