@@ -322,7 +322,7 @@ app.put('/api/:type/:id', requireAdmin, async (req, res) => {
     if (!['Pending', 'Confirmed', 'Completed'].includes(status)) {
       return res.status(400).json({ success: false, message: 'Invalid status value.' });
     }
-    if (!/^\\d+$/.test(String(req.params.id))) {
+    if (!/^\d+$/.test(String(req.params.id))) {
       return res.status(400).json({ success: false, message: 'Invalid record ID.' });
     }
     const [result] = await pool.execute(`UPDATE ${table} SET status = ? WHERE id = ?`, [status, req.params.id]);
@@ -338,7 +338,7 @@ app.delete('/api/:type/:id', requireAdmin, async (req, res) => {
     const allowed = { bookings: 'bookings', orders: 'orders', catering: 'catering' };
     const table = allowed[req.params.type];
     if (!table) return res.status(404).json({ success: false, message: 'Invalid record type.' });
-    if (!/^\\d+$/.test(String(req.params.id))) {
+    if (!/^\d+$/.test(String(req.params.id))) {
       return res.status(400).json({ success: false, message: 'Invalid record ID.' });
     }
     const [result] = await pool.execute(`DELETE FROM ${table} WHERE id = ?`, [req.params.id]);
