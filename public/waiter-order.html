@@ -9,7 +9,7 @@
 <h2>Choose Menu Items</h2><div class="filters"><input id="search" type="search" placeholder="Search dishes…"><select id="category"><option value="">All categories</option></select></div><div class="menu-list" id="menuList"><div class="empty-menu">Loading menu…</div></div></section>
 <aside class="panel"><h2>Current Order</h2><div id="cart"><div class="cart-empty">No items added yet.</div></div><div class="total"><span>Total Bill</span><strong id="total">₹0</strong></div><button class="place" id="placeOrder" type="button" disabled>Place Order</button><p id="message" role="status" aria-live="polite"></p></aside></div></main>
 <script>
-let menuItems=[];const cart=new Map();let pendingRequestKey=null;
+let menuItems=[];const cart=new Map();let pendingRequestKey=null;let pendingSignature=null;
 const money=v=>'₹'+Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const prices=v=>(String(v||'').match(/\d+(?:\.\d{1,2})?/g)||[]).map(Number).filter(Number.isFinite);
@@ -40,9 +40,12 @@ function changeQty(id,d){const x=cart.get(id);if(!x)return;x.quantity+=d;if(x.qu
 function newKey(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}
 async function placeOrder(){
  const table=Number(document.getElementById('tableNumber').value);if(!Number.isInteger(table)||table<1||table>999){showMessage('Enter a valid table number first.','error');return}if(!cart.size){showMessage('Add at least one menu item.','error');return}
- if(!pendingRequestKey)pendingRequestKey=newKey();const button=document.getElementById('placeOrder');button.disabled=true;button.textContent='Saving order…';showMessage('Saving order to database…','');
- const payload={tableNumber:String(table),requestKey:pendingRequestKey,items:Array.from(cart.values()).map(x=>({menuItemId:x.id,quantity:x.quantity,unitPrice:x.unitPrice,specialInstructions:x.notes}))};
- try{const r=await fetch('/api/waiter/orders',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json().catch(()=>({}));if(!r.ok||!data.success)throw new Error(data.message||'Order could not be saved. Please retry.');cart.clear();pendingRequestKey=null;renderCart();showMessage('Order saved successfully! Order #'+data.order.id+' · Table '+table,'success');document.getElementById('tableNumber').value=''}
+ const items=Array.from(cart.values()).map(x=>({menuItemId:x.id,quantity:x.quantity,unitPrice:x.unitPrice,specialInstructions:x.notes}));
+ const signature=JSON.stringify({tableNumber:String(table),items:items});
+ if(!pendingRequestKey||pendingSignature!==signature){pendingRequestKey=newKey();pendingSignature=signature}
+ const button=document.getElementById('placeOrder');button.disabled=true;button.textContent='Saving order…';showMessage('Saving order to database…','');
+ const payload={tableNumber:String(table),requestKey:pendingRequestKey,items:items};
+ try{const r=await fetch('/api/waiter/orders',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json().catch(()=>({}));if(!r.ok||!data.success)throw new Error(data.message||'Order could not be saved. Please retry.');cart.clear();pendingRequestKey=null;pendingSignature=null;renderCart();showMessage('Order saved successfully! Order #'+data.order.id+' · Table '+table,'success');document.getElementById('tableNumber').value=''}
  catch(e){showMessage((e.message||'Order save failed.')+' Your order details are kept; tap Place Order to retry safely.','error')}
  finally{button.textContent='Place Order';button.disabled=!cart.size}
 }
