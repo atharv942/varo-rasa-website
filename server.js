@@ -27,6 +27,49 @@ const pool = mysql.createPool({
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 const first = (...values) => values.find(has);
 const nowIso = () => new Date().toISOString();
+
+// Short-lived server-side sessions. The browser receives only an HttpOnly cookie.
+const sessions = new Map();
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+function readSessionToken(req) {
+  const cookie = req.headers.cookie || '';
+  const match = cookie.match(/(?:^|;\\s*)varo_session=([a-f0-9]{64})(?:;|$)/);
+  return match ? match[1] : null;
+}
+function setSessionCookie(res, token) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `varo_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}${secure}`);
+}
+function clearSessionCookie(res) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `varo_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`);
+}
+function createSession(role, userId = null) {
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions.set(token, { role, userId, expiresAt: Date.now() + SESSION_TTL_MS });
+  return token;
+}
+function getSession(req) {
+  const token = readSessionToken(req);
+  if (!token) return null;
+  const session = sessions.get(token);
+  if (!session) return null;
+  if (session.expiresAt <= Date.now()) { sessions.delete(token); return null; }
+  return session;
+}
+function requireAdmin(req, res, next) {
+  const session = getSession(req);
+  if (!session || session.role !== 'admin') return res.status(401).json({ success: false, message: 'Admin login required.' });
+  req.authSession = session;
+  next();
+}
+function requireCustomer(req, res, next) {
+  const session = getSession(req);
+  if (!session || session.role !== 'customer') return res.status(401).json({ success: false, message: 'Customer login required.' });
+  req.authSession = session;
+  next();
+}
+
 const safeNumber = (value, fallback = 0) => {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
@@ -194,7 +237,7 @@ app.post('/api/reviews', async (req, res) => {
 app.post('/api/customer/register', async (req, res) => {
   try {
     const { fullName, mobile, password } = req.body || {};
-    if (!has(fullName) || !/^\d{10}$/.test(mobile || '') || !has(password) || password.length < 4) {
+    if (!has(fullName) || !/^\d{10}$/.test(mobile || '') || !has(password) || password.length < 8) {
       return res.status(400).json({ success: false, message: 'Please enter valid registration details.' });
     }
     const salt = crypto.randomBytes(16).toString('hex');
@@ -218,40 +261,58 @@ app.post('/api/customer/login', async (req, res) => {
     if (candidate.length !== expected.length || !crypto.timingSafeEqual(candidate, expected)) {
       return res.status(401).json({ success: false, message: 'Invalid mobile number or password.' });
     }
+    const token = createSession('customer', rows[0].id);
+    setSessionCookie(res, token);
     return res.json({ success: true, message: 'Login successful!', customer: { id: rows[0].id, fullName: rows[0].full_name, mobile: rows[0].mobile } });
   } catch (error) { return sendDbError(res, error); }
 });
 
-// ADMIN LOGIN. Set ADMIN_PASSWORD and optionally ADMIN_USER in hosting environment variables.
+// ADMIN LOGIN. Configure ADMIN_USER and ADMIN_PASSWORD in hosting environment variables.
 app.post('/api/admin/login', (req, res) => {
   const username = process.env.ADMIN_USER || 'admin';
   const password = process.env.ADMIN_PASSWORD;
   if (!password) return res.status(503).json({ success: false, message: 'Configure ADMIN_PASSWORD in hosting Environment Variables.' });
-  if (req.body.username === username && req.body.password === password) {
+  const body = req.body || {};
+  const suppliedUser = String(body.username || '');
+  const suppliedPassword = String(body.password || '');
+  const expected = Buffer.from(password);
+  const supplied = Buffer.from(suppliedPassword);
+  const passwordOk = expected.length === supplied.length && crypto.timingSafeEqual(expected, supplied);
+  if (suppliedUser === username && passwordOk) {
+    const token = createSession('admin');
+    setSessionCookie(res, token);
     return res.json({ success: true, message: 'Admin login successful!' });
   }
   return res.status(401).json({ success: false, message: 'Invalid admin credentials.' });
 });
+app.get('/api/admin/session', requireAdmin, (req, res) => res.json({ success: true, authenticated: true }));
+app.get('/api/customer/session', requireCustomer, (req, res) => res.json({ success: true, authenticated: true, customerId: req.authSession.userId }));
+app.post('/api/customer/logout', (req, res) => {
+  const token = readSessionToken(req);
+  if (token) sessions.delete(token);
+  clearSessionCookie(res);
+  return res.json({ success: true, message: 'Logout successful.' });
+});
 
 // ADMIN DASHBOARD DATA.
-app.get('/api/bookings', async (req, res) => {
+app.get('/api/bookings', requireAdmin, async (req, res) => {
   try { const [rows] = await pool.query('SELECT * FROM bookings ORDER BY id DESC'); return res.json(rows.map(mapBooking)); }
   catch (error) { return sendDbError(res, error); }
 });
-app.get('/api/orders', async (req, res) => {
+app.get('/api/orders', requireAdmin, async (req, res) => {
   try { const [rows] = await pool.query('SELECT * FROM orders ORDER BY id DESC'); return res.json(rows.map(mapOrder)); }
   catch (error) { return sendDbError(res, error); }
 });
-app.get('/api/catering', async (req, res) => {
+app.get('/api/catering', requireAdmin, async (req, res) => {
   try { const [rows] = await pool.query('SELECT * FROM catering ORDER BY id DESC'); return res.json(rows.map(mapCatering)); }
   catch (error) { return sendDbError(res, error); }
 });
-app.get('/api/contacts', async (req, res) => {
+app.get('/api/contacts', requireAdmin, async (req, res) => {
   try { const [rows] = await pool.query('SELECT id, customer_name AS name, phone, message, created_at AS createdAt FROM contacts ORDER BY id DESC'); return res.json(rows); }
   catch (error) { return sendDbError(res, error); }
 });
 
-app.patch('/api/:type/:id', async (req, res) => {
+app.put('/api/:type/:id', requireAdmin, async (req, res) => {
   try {
     const allowed = { bookings: 'bookings', orders: 'orders', catering: 'catering' };
     const table = allowed[req.params.type];
@@ -266,7 +327,7 @@ app.patch('/api/:type/:id', async (req, res) => {
   } catch (error) { return sendDbError(res, error); }
 });
 
-app.delete('/api/:type/:id', async (req, res) => {
+app.delete('/api/:type/:id', requireAdmin, async (req, res) => {
   try {
     const allowed = { bookings: 'bookings', orders: 'orders', catering: 'catering' };
     const table = allowed[req.params.type];
@@ -277,7 +338,12 @@ app.delete('/api/:type/:id', async (req, res) => {
   } catch (error) { return sendDbError(res, error); }
 });
 
-app.post('/api/logout', (req, res) => res.json({ success: true, message: 'Logout successful.' }));
+app.post('/api/logout', (req, res) => {
+  const token = readSessionToken(req);
+  if (token) sessions.delete(token);
+  clearSessionCookie(res);
+  return res.json({ success: true, message: 'Logout successful.' });
+});
 
 app.use((req, res) => res.status(404).json({ success: false, message: 'API route or page not found.' }));
 
