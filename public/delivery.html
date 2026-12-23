@@ -199,7 +199,7 @@
           areaGroup.style.display = 'block';
           addressGroup.style.display = 'block';
         } else {
-          orderStatus.textContent = data.error || 'Could not submit order.';
+          orderStatus.textContent = data.message || data.error || 'Could not submit order.';
           orderStatus.classList.add('error');
         }
       } catch (err) {
