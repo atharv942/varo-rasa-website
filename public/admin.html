@@ -38,14 +38,18 @@
       </div>
     </div>
 
-    <section class="dashboard-overview" aria-label="Dashboard overview">
-      <a class="overview-card" href="#manageMenu"><span class="overview-icon">🍽️</span><span class="overview-label">Menu Items</span><strong id="menuCount">—</strong><small>Manage dishes and prices</small></a>
-      <a class="overview-card" href="#bookingsSection"><span class="overview-icon">📅</span><span class="overview-label">Table Bookings</span><strong id="bookingsCount">—</strong><small>View and update bookings</small></a>
-      <a class="overview-card" href="#ordersSection"><span class="overview-icon">🛵</span><span class="overview-label">Delivery Orders</span><strong id="ordersCount">—</strong><small>Track customer orders</small></a>
-      <a class="overview-card" href="#cateringSection"><span class="overview-icon">🎉</span><span class="overview-label">Catering Inquiries</span><strong id="cateringCount">—</strong><small>Manage event requests</small></a>
+    <section class="dashboard-overview" id="dashboardOverview" aria-label="Dashboard overview">
+      <button type="button" class="overview-card" onclick="showDashboardSection('manageMenu')"><span class="overview-icon">🍽️</span><span class="overview-label">Menu Items</span><strong id="menuCount">—</strong><small>Manage dishes and prices</small></button>
+      <button type="button" class="overview-card" onclick="showDashboardSection('bookingsSection')"><span class="overview-icon">📅</span><span class="overview-label">Table Bookings</span><strong id="bookingsCount">—</strong><small>View and update bookings</small></button>
+      <button type="button" class="overview-card" onclick="showDashboardSection('ordersSection')"><span class="overview-icon">🛵</span><span class="overview-label">Delivery Orders</span><strong id="ordersCount">—</strong><small>Track customer orders</small></button>
+      <button type="button" class="overview-card" onclick="showDashboardSection('cateringSection')"><span class="overview-icon">🎉</span><span class="overview-label">Catering Inquiries</span><strong id="cateringCount">—</strong><small>Manage event requests</small></button>
     </section>
 
-    <div class="dashboard-guide">
+    <div class="section-toolbar" id="sectionToolbar" hidden>
+      <button type="button" class="btn btn-secondary" onclick="showDashboardOverview()">← Back to Dashboard</button>
+    </div>
+
+    <div class="dashboard-guide" id="dashboardGuide">
       <strong>Quick guide</strong>
       <span>Choose a section below to manage restaurant activity. Use Export to download booking or catering records.</span>
     </div>
@@ -155,6 +159,24 @@
 
   <!-- Admin Dashboard Script -->
   <script>
+    function showDashboardSection(sectionId) {
+      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'cateringSection'];
+      document.getElementById('dashboardOverview').hidden = true;
+      document.getElementById('dashboardGuide').hidden = true;
+      document.getElementById('sectionToolbar').hidden = false;
+      sections.forEach(id => { document.getElementById(id).hidden = id !== sectionId; });
+      document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function showDashboardOverview() {
+      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'cateringSection'];
+      sections.forEach(id => { document.getElementById(id).hidden = true; });
+      document.getElementById('dashboardOverview').hidden = false;
+      document.getElementById('dashboardGuide').hidden = false;
+      document.getElementById('sectionToolbar').hidden = true;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function escapeHtml(value) {
       return String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
