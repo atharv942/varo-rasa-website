@@ -720,3 +720,30 @@ input, select, textarea {
 .nav-links { gap: 38px; }
 .nav-links a, .dropdown-toggle { font-size: 1.45rem; font-weight: 600; }
 .customer-logout-btn { display: none; }
+
+
+/* HOME HERO ACTION BUTTONS - MORE VISIBLE */
+.hero-buttons .btn {
+    padding: 16px 34px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    min-width: 210px;
+    border-radius: 7px;
+    border-width: 2px;
+    box-shadow: 0 5px 16px rgba(0,0,0,0.3);
+    letter-spacing: 0.2px;
+}
+.hero-buttons .btn-primary {
+    background: var(--primary);
+    color: #111;
+    border: 2px solid var(--primary);
+}
+.hero-buttons .btn-outline {
+    background: rgba(17,17,17,0.72);
+    color: #fff;
+    border: 2px solid #fff;
+}
+.hero-buttons .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.38);
+}
