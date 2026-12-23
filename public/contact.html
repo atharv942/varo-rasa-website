@@ -176,7 +176,7 @@
           statusMsg.classList.add('success');
           form.reset();
         } else {
-          statusMsg.textContent = result.error || 'Something went wrong.';
+          statusMsg.textContent = result.message || result.error || 'Something went wrong.';
           statusMsg.classList.add('error');
         }
       } catch (err) {
