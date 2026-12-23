@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Swami Caterers - VaRo RaSa Family Restaurant</title>
+  <meta name="description" content="Swami Caterers by VaRo RaSa Family Restaurant - catering for weddings, birthdays, corporate events and family functions in Mahabaleshwar." />
+  <title>Swami Caterers | VaRo RaSa Family Restaurant</title>
   <link rel="stylesheet" href="/catering.css" />
 </head>
 <body>
@@ -20,50 +21,107 @@
     </div>
   </header>
 
-  <main class="container form-section">
-    <div class="section-header">
-      <h2 class="section-title">Swami Caterers - Event &amp; Wedding Inquiry</h2>
-      <p class="section-subtitle">
-        Authentic Veg &amp; Non-Veg catering for weddings, birthdays, corporate events, and family functions.
-      </p>
-    </div>
-    <form id="cateringForm" class="form-card">
-      <div class="form-row">
-        <div class="form-group">
-          <label for="name">Your Name</label>
-          <input type="text" id="name" name="name" placeholder="Enter your full name" required />
+  <main>
+    <section class="catering-hero">
+      <div class="hero-content">
+        <span class="eyebrow">SWAMI CATERERS · MAHABALESHWAR</span>
+        <h2>Make Every Celebration<br /><em>Deliciously Memorable.</em></h2>
+        <p>Thoughtfully prepared food, warm hospitality and catering made special for your big day.</p>
+        <a class="btn btn-primary hero-cta" href="#cateringForm">Plan Your Event <span aria-hidden="true">→</span></a>
+        <div class="hero-note"><span>✦</span> Weddings · Family Functions · Corporate Events</div>
+      </div>
+      <div class="hero-art" aria-label="Catering and celebration illustration">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-center">
+          <span class="art-spark">✦</span>
+          <span class="art-plate">♨</span>
+          <span class="art-caption">MADE WITH<br />CARE & FLAVOUR</span>
+        </div>
+        <span class="floating-tag tag-top">Freshly prepared</span>
+        <span class="floating-tag tag-bottom">Made for moments</span>
+      </div>
+    </section>
+
+    <section class="catering-services" aria-labelledby="servicesTitle">
+      <div class="section-heading">
+        <span class="eyebrow">WHAT WE CATER</span>
+        <h2 id="servicesTitle">Good food for every occasion</h2>
+        <p>From intimate gatherings to grand celebrations, let us take care of the food.</p>
+      </div>
+      <div class="service-grid">
+        <article class="service-card">
+          <span class="service-icon" aria-hidden="true">💍</span>
+          <h3>Weddings</h3>
+          <p>Make your special day memorable with a menu your guests will love.</p>
+        </article>
+        <article class="service-card">
+          <span class="service-icon" aria-hidden="true">🎉</span>
+          <h3>Birthdays & Anniversaries</h3>
+          <p>Delicious food and warm service for celebrations with family and friends.</p>
+        </article>
+        <article class="service-card">
+          <span class="service-icon" aria-hidden="true">🏢</span>
+          <h3>Corporate Events</h3>
+          <p>Reliable catering for meetings, office events and team celebrations.</p>
+        </article>
+        <article class="service-card">
+          <span class="service-icon" aria-hidden="true">🍽️</span>
+          <h3>Family Functions</h3>
+          <p>Thoughtful menus for get-togethers and meaningful family occasions.</p>
+        </article>
+      </div>
+      <div class="catering-promise">
+        <span>✦ Veg & Non-Veg Options</span>
+        <span>✦ Menu Planned Around Your Event</span>
+        <span>✦ Friendly, Personal Service</span>
+      </div>
+    </section>
+
+    <section class="form-section" id="cateringFormSection">
+      <div class="section-header">
+        <span class="eyebrow">LET'S PLAN SOMETHING SPECIAL</span>
+        <h2 class="section-title">Tell us about your event</h2>
+        <p class="section-subtitle">Share a few details and our team will get in touch to discuss your catering requirements.</p>
+      </div>
+      <form id="cateringForm" class="form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Your Name</label>
+            <input type="text" id="name" name="name" placeholder="Enter your full name" required />
+          </div>
+          <div class="form-group">
+            <label for="phone">Contact Number</label>
+            <input type="tel" id="phone" name="phone" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventType">Event Type</label>
+            <select id="eventType" name="eventType">
+              <option value="Wedding">Wedding</option>
+              <option value="Birthday / Anniversary">Birthday / Anniversary</option>
+              <option value="Corporate Event">Corporate Event</option>
+              <option value="Family Function">Family Function</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="eventDate">Event Date</label>
+            <input type="date" id="eventDate" name="eventDate" required />
+          </div>
         </div>
         <div class="form-group">
-          <label for="phone">Contact Number</label>
-          <input type="tel" id="phone" name="phone" inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="e.g. 8459145996" required />
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label for="eventType">Event Type</label>
-          <select id="eventType" name="eventType">
-            <option value="Wedding">Wedding</option>
-            <option value="Birthday / Anniversary">Birthday / Anniversary</option>
-            <option value="Corporate Event">Corporate Event</option>
-            <option value="Family Function">Family Function</option>
-          </select>
+          <label for="guests">Estimated Plate Count</label>
+          <input type="number" id="guests" name="guests" min="25" value="100" required />
         </div>
         <div class="form-group">
-          <label for="eventDate">Event Date</label>
-          <input type="date" id="eventDate" name="eventDate" required />
+          <label for="notes">Menu Preferences</label>
+          <textarea id="notes" name="notes" rows="4" placeholder="Tell us your Veg / Non-Veg preferences or any special requirements"></textarea>
         </div>
-      </div>
-      <div class="form-group">
-        <label for="guests">Estimated Plate Count</label>
-        <input type="number" id="guests" name="guests" min="25" value="100" required />
-      </div>
-      <div class="form-group">
-        <label for="notes">Menu Preferences</label>
-        <textarea id="notes" name="notes" rows="4" placeholder="Veg / Non-Veg menu requirements"></textarea>
-      </div>
-      <button type="submit" class="btn btn-primary btn-full">Send Catering Inquiry</button>
-      <div id="cateringStatus" class="status-msg" aria-live="polite"></div>
-    </form>
+        <button type="submit" class="btn btn-primary btn-full">Send Catering Inquiry <span aria-hidden="true">→</span></button>
+        <div id="cateringStatus" class="status-msg" aria-live="polite"></div>
+      </form>
+    </section>
   </main>
 
   <footer>
