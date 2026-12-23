@@ -385,6 +385,34 @@ body {
   }
 }
 
+/* COMPACT TABLE BOOKING DETAILS ON MOBILE */
+@media (max-width: 768px) {
+  .form-card { padding: 16px; }
+  .form-card h3 { margin-bottom: 12px; }
+  .form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .form-group { margin-bottom: 10px; }
+  .form-group label {
+    font-size: .8rem;
+    margin-bottom: 4px;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 8px 9px;
+    font-size:  .88rem;
+  }
+  .form-group textarea { min-height: 64px; }
+}
+@media (max-width: 360px) {
+  .form-card { padding: 12px; }
+  .form-row { gap: 8px; }
+  .form-group input,
+  .form-group select { padding: 7px 6px; font-size: .82rem; }
+}
+
 /* MOBILE HEADER + BUTTON SIZING - MATCH CUSTOMER PROFILE */
 @media (max-width: 768px) {
   .navbar { padding: 9px 0; }
