@@ -135,7 +135,7 @@ async function ensureMenuTable() {
     price VARCHAR(80) NOT NULL,
     description VARCHAR(500) NULL,
     is_available TINYINT(1) NOT NULL DEFAULT 1,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NULL,
     INDEX idx_menu_category_available (category, is_available)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
@@ -261,7 +261,7 @@ async function ensureSupportTables() {
     customer_name VARCHAR(150) NOT NULL,
     phone VARCHAR(30) NOT NULL,
     message TEXT NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 
   await pool.query(`CREATE TABLE IF NOT EXISTS reviews (
@@ -269,7 +269,7 @@ async function ensureSupportTables() {
     customer_name VARCHAR(150) NOT NULL,
     comment TEXT NOT NULL,
     rating TINYINT UNSIGNED NOT NULL DEFAULT 5,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 
   await pool.query(`CREATE TABLE IF NOT EXISTS customers (
@@ -277,7 +277,7 @@ async function ensureSupportTables() {
     full_name VARCHAR(150) NOT NULL,
     mobile VARCHAR(10) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 }
 
