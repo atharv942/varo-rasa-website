@@ -1,0 +1,259 @@
+/* SITE-WIDE PREMIUM CATERING DESIGN SYSTEM
+   Shared visual language: warm cream, deep botanical green and muted gold.
+   Page layouts, navigation destinations, forms and application behavior remain unchanged. */
+:root {
+  --site-cream: #fbf7ef;
+  --site-cream-deep: #f2eadb;
+  --site-green: #314a36;
+  --site-green-dark: #243729;
+  --site-gold: #c28a3d;
+  --site-gold-light: #e8c58d;
+  --site-ink: #263126;
+  --site-muted: #718071;
+  --site-border: #e7ddca;
+  --site-card: #fffdfa;
+  --site-shadow: 0 12px 32px rgba(37, 55, 39, .09);
+}
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--site-cream) !important;
+  color: var(--site-ink) !important;
+  font-family: "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+}
+h1, h2, h3, h4, .section-title {
+  color: var(--site-green);
+}
+a { transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease; }
+
+/* Shared headers */
+header.navbar, body > header:not(.site-header), .navbar {
+  background: rgba(255, 253, 248, .97) !important;
+  color: var(--site-green) !important;
+  border-bottom: 1px solid rgba(49, 74, 54, .16) !important;
+  box-shadow: 0 5px 20px rgba(37, 55, 39, .06);
+  backdrop-filter: blur(12px);
+}
+.logo h1, .brand h1, .brand h1 a {
+  color: var(--site-green) !important;
+  letter-spacing: .2px;
+}
+.logo span, .brand span { color: #7a806f !important; }
+.nav-links a, nav a, .dropdown-toggle {
+  color: var(--site-green) !important;
+  font-weight: 650;
+}
+.nav-links a:hover, nav a:hover, nav a.active, .dropdown-toggle:hover {
+  color: #956323 !important;
+  background: rgba(194, 138, 61, .12);
+}
+.dropdown-menu {
+  background: #fffdfa !important;
+  border: 1px solid var(--site-border) !important;
+  box-shadow: var(--site-shadow) !important;
+}
+.dropdown-menu a { color: var(--site-green) !important; }
+
+/* Hero sections keep their strong green visual identity */
+.hero, .reserve-hero, .catering-hero {
+  background-color: var(--site-green) !important;
+  border-color: rgba(194, 138, 61, .35) !important;
+}
+.hero h1, .hero h2, .reserve-hero h2 { color: #fffaf0 !important; }
+.hero p, .reserve-hero p { color: rgba(255,250,240,.84) !important; }
+.badge, .eyebrow {
+  color: #946326;
+}
+.hero .badge, .reserve-hero .badge, .catering-hero .eyebrow {
+  color: var(--site-gold-light) !important;
+}
+.catering-hero h2 { color: #fffaf0 !important; }
+.catering-hero h2 em { color: var(--site-gold-light) !important; }
+
+/* Cards and content surfaces */
+.form-card, .info-card, .highlight-card, .service-card, .card,
+.review-card, .dashboard-card, .overview-card, .profile-card,
+.request-card, .auth-card, .dish-card {
+  background: var(--site-card) !important;
+  color: var(--site-ink) !important;
+  border: 1px solid var(--site-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--site-shadow) !important;
+}
+.form-card h3, .info-card h3, .dashboard-card h3, .profile-card h2,
+.request-heading, .section-title, .section-heading h2 {
+  color: var(--site-green) !important;
+}
+.subtitle, .section-subtitle, .section-heading p, .profile-intro {
+  color: var(--site-muted) !important;
+}
+.info-item h4, .service-card h3, .overview-card strong {
+  color: var(--site-green) !important;
+}
+.info-item p, .info-item a, .request-details, .request-top h3 {
+  color: var(--site-ink) !important;
+}
+.service-icon, .overview-icon, .info-item .icon {
+  background: #f4ead8 !important;
+  color: var(--site-green) !important;
+}
+
+/* Forms */
+label, .form-group label, .auth-card label, .menu-admin-form label {
+  color: #3e4b3d !important;
+}
+input, select, textarea,
+.form-group input, .form-group select, .form-group textarea,
+.status-select, .menu-admin-form input, .menu-admin-form select {
+  color: var(--site-ink) !important;
+  background: #fffefa !important;
+  border: 1px solid #d9cfbd !important;
+  border-radius: 8px !important;
+}
+input::placeholder, textarea::placeholder { color: #929486 !important; }
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: var(--site-gold) !important;
+  box-shadow: 0 0 0 3px rgba(194, 138, 61, .15) !important;
+}
+
+/* Buttons */
+.btn, .btn-primary, .btn-submit, .btn-logout, button[type="submit"],
+.profile-logout, .home-btn, .filter-btn, .export-actions .btn {
+  border-radius: 8px;
+  font-weight: 700;
+}
+.btn-primary, .btn-submit, button[type="submit"], .profile-actions .btn-primary,
+.home-btn {
+  background: linear-gradient(135deg, #d5a45f, #bd8438) !important;
+  border: 1px solid #bd8438 !important;
+  color: #243126 !important;
+  box-shadow: 0 7px 18px rgba(145, 98, 39, .18);
+}
+.btn-primary:hover, .btn-submit:hover, button[type="submit"]:hover,
+.profile-actions .btn-primary:hover, .home-btn:hover {
+  background: #e4b875 !important;
+  color: #243126 !important;
+  transform: translateY(-1px);
+}
+.btn-outline, .btn-secondary {
+  color: var(--site-green) !important;
+  border: 1px solid var(--site-gold) !important;
+  background: transparent !important;
+}
+.btn-danger, .profile-logout { background: #8d4935 !important; color: #fff !important; }
+
+/* Menu page: retain its food photography while bringing controls and cards into palette */
+.site-header {
+  background: linear-gradient(125deg, rgba(36,55,41,.97), rgba(49,74,54,.93)) !important;
+  border-bottom: 1px solid rgba(232,197,141,.45) !important;
+}
+.site-header h1 { color: #fffaf0 !important; }
+.site-header .subtitle { color: #f2dfc0 !important; }
+.site-header .divider { color: var(--site-gold-light) !important; }
+.filter-btn {
+  border: 1px solid rgba(232,197,141,.8) !important;
+  color: #fffaf0 !important;
+  background: rgba(255,255,255,.06) !important;
+  text-shadow: none !important;
+}
+.filter-btn:hover, .filter-btn.active {
+  background: #d5a45f !important;
+  color: #243126 !important;
+  text-shadow: none !important;
+}
+.dish-card { background: rgba(255,253,248,.96) !important; }
+.dish-info h4, .dish-info span { color: var(--site-green) !important; text-shadow: none !important; }
+.menu-card {
+  background: rgba(36,55,41,.72) !important;
+  border: 1px solid rgba(232,197,141,.35) !important;
+  border-radius: 13px !important;
+  overflow: hidden !important;
+}
+.menu-card h2 { color: #f5d9aa !important; }
+.menu-list li span:first-child, .price { color: #fffaf0 !important; text-shadow: none !important; }
+.dots { border-color: rgba(255,250,240,.55) !important; }
+.site-footer, footer, .footer {
+  background: var(--site-green-dark) !important;
+  color: #f4ead8 !important;
+  border-top: 1px solid rgba(194,138,61,.35) !important;
+}
+.site-footer .address { color: #f4ead8 !important; }
+
+/* Customer profile */
+.profile-wrap { background: var(--site-cream) !important; }
+.profile-meta { border-color: var(--site-border) !important; }
+.profile-meta span, .request-type, .request-date { color: var(--site-muted) !important; }
+.profile-meta strong { color: var(--site-green) !important; }
+.request-status { background: #f4ead8 !important; color: #80551f !important; border: 1px solid #e5cfaa !important; }
+.request-status.confirmed { background: #e3f1e5 !important; color: #24613a !important; }
+.request-status.completed { background: #e5edf6 !important; color: #315a83 !important; }
+.empty-state { background: #fffdfa !important; border-color: #d9cfbd !important; color: var(--site-muted) !important; }
+#profileStatus { color: #946326 !important; }
+
+/* Admin login and dashboard */
+.auth-wrap { background: radial-gradient(circle at top right, #f2e5cb, #fbf7ef 65%) !important; }
+.auth-brand { color: var(--site-green) !important; }
+.auth-card h2 { color: var(--site-green) !important; }
+.dashboard-wrap { background: var(--site-cream) !important; }
+.dashboard-card h3 { border-bottom-color: #ead8b8 !important; }
+.dashboard-guide { background: #f5ecdc !important; border-color: #e7d4b2 !important; color: #596453 !important; }
+.dashboard-guide strong, #menuMessage { color: #946326 !important; }
+.overview-card:hover { border-color: var(--site-gold) !important; }
+.table-wrap { border-color: var(--site-border) !important; }
+table { background: #fffdfa !important; }
+th { background: var(--site-green) !important; color: #fffaf0 !important; }
+td { color: var(--site-ink) !important; border-bottom-color: var(--site-border) !important; }
+tr:hover { background: #f7f0e4 !important; }
+.status-select { background: #fffefa !important; }
+.btn-logout { background: #8d4935 !important; color: #fff !important; }
+
+@media (max-width: 768px) {
+  .form-card, .info-card, .dashboard-card, .profile-card, .auth-card {
+    border-radius: 12px !important;
+  }
+}
+
+/* Admin login's legacy inline black theme is intentionally harmonized here too. */
+body.admin-login-page {
+  background: var(--site-cream) !important;
+  color: var(--site-ink) !important;
+}
+.admin-login-page .auth-wrap {
+  background: radial-gradient(circle at top right, #f2e5cb, #fbf7ef 65%) !important;
+}
+.admin-login-page .auth-card {
+  background: var(--site-card) !important;
+  color: var(--site-ink) !important;
+  border: 1px solid var(--site-border) !important;
+  box-shadow: var(--site-shadow) !important;
+}
+.admin-login-page .auth-brand,
+.admin-login-page .auth-card h2 { color: var(--site-green) !important; }
+.admin-login-page .auth-card > p,
+.admin-login-page .auth-card > a:last-child { color: var(--site-muted) !important; }
+.admin-login-page .auth-card label {
+  color: #3e4b3d !important;
+  background: #f7f0e4 !important;
+  border: 1px solid var(--site-border) !important;
+}
+.admin-login-page .auth-card input {
+  background: #fffefa !important;
+  color: var(--site-ink) !important;
+  border: 1px solid #d9cfbd !important;
+}
+.admin-login-page .auth-card input:focus {
+  background: #fffefa !important;
+  border-color: var(--site-gold) !important;
+  box-shadow: 0 0 0 3px rgba(194,138,61,.15) !important;
+}
+.admin-login-page .auth-card input::placeholder { color: #929486 !important; }
+.admin-login-page .auth-card .btn-primary {
+  background: linear-gradient(135deg, #d5a45f, #bd8438) !important;
+  color: #243126 !important;
+}
+.admin-login-page .auth-card .btn-primary:hover {
+  background: #e4b875 !important;
+  color: #243126 !important;
+}
+.admin-login-page .status-msg { color: #946326 !important; }
+.admin-login-page a:hover { color: #956323 !important; }
