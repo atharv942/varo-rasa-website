@@ -43,6 +43,7 @@
       <button type="button" class="overview-card" onclick="showDashboardSection('bookingsSection')"><span class="overview-icon">📅</span><span class="overview-label">Table Bookings</span><strong id="bookingsCount">—</strong><small>View and update bookings</small></button>
       <button type="button" class="overview-card" onclick="showDashboardSection('ordersSection')"><span class="overview-icon">🛵</span><span class="overview-label">Delivery Orders</span><strong id="ordersCount">—</strong><small>Track customer orders</small></button>
       <button type="button" class="overview-card" onclick="showDashboardSection('cateringSection')"><span class="overview-icon">🎉</span><span class="overview-label">Catering Inquiries</span><strong id="cateringCount">—</strong><small>Manage event requests</small></button>
+      <button type="button" class="overview-card" onclick="showDashboardSection('contactsSection')"><span class="overview-icon">✉️</span><span class="overview-label">Contact Inquiries</span><strong id="contactsCount">—</strong><small>View customer messages</small></button>
     </section>
 
     <div class="section-toolbar" id="sectionToolbar" hidden>
@@ -128,6 +129,25 @@
       </div>
     </section>
 
+    <!-- Contact Inquiries Section -->
+    <section class="dashboard-card" id="contactsSection">
+      <h3>Contact Inquiries</h3>
+      <p class="card-hint">Messages submitted through the Contact page.</p>
+      <div class="table-wrap">
+        <table id="contactsTable">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Message</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Catering Inquiries Section -->
     <section class="dashboard-card" id="cateringSection">
       <h3>Catering Inquiries</h3>
@@ -160,7 +180,7 @@
   <!-- Admin Dashboard Script -->
   <script>
     function showDashboardSection(sectionId) {
-      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'cateringSection'];
+      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'cateringSection', 'contactsSection'];
       document.getElementById('dashboardOverview').hidden = true;
       document.getElementById('dashboardGuide').hidden = true;
       document.getElementById('sectionToolbar').hidden = false;
@@ -169,7 +189,7 @@
     }
 
     function showDashboardOverview() {
-      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'cateringSection'];
+      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'cateringSection', 'contactsSection'];
       sections.forEach(id => { document.getElementById(id).hidden = true; });
       document.getElementById('dashboardOverview').hidden = false;
       document.getElementById('dashboardGuide').hidden = false;
@@ -195,7 +215,7 @@
           location.replace('/admin-login.html');
           return;
         }
-        const types = ['bookings', 'orders', 'catering'];
+        const types = ['bookings', 'orders', 'catering', 'contacts'];
         await loadMenuAdmin();
         for (const t of types) {
           const res = await fetch('/api/' + t, { credentials: 'same-origin' });
@@ -207,7 +227,14 @@
           const tbody = document.querySelector('#' + t + 'Table tbody');
           tbody.innerHTML = rows.map(r => {
             let middleCells = '';
-            if (t === 'bookings') {
+            if (t === 'contacts') {
+              middleCells = `<td class="contact-message">${escapeHtml(r.message)}</td><td>${escapeHtml(r.createdAt)}</td>`;
+              return `<tr>
+                <td><strong>${escapeHtml(r.name)}</strong></td>
+                <td>${escapeHtml(r.phone)}</td>
+                ${middleCells}
+              </tr>`;
+            } else if (t === 'bookings') {
               middleCells = `<td>${escapeHtml(r.date)} ${escapeHtml(r.time)}</td><td>${escapeHtml(r.guests)}</td>`;
             } else if (t === 'orders') {
               middleCells = `<td>${escapeHtml(r.address)}</td><td>${escapeHtml(r.items)}</td>`;
