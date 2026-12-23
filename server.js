@@ -114,7 +114,7 @@ function requireCustomer(req, res, next) {
 }
 
 function parsePriceOptions(priceText) {
-  return String(priceText || '').match(/\\d+(?:\\.\\d{1,2})?/g)?.map(Number).filter(Number.isFinite) || [];
+  return String(priceText || '').match(/\d+(?:\.\d{1,2})?/g)?.map(Number).filter(Number.isFinite) || [];
 }
 const safeNumber = (value, fallback = 0) => {
   const n = Number(value);
@@ -137,7 +137,7 @@ function mapBooking(row) {
   };
 }
 function mapOrder(row) {
-  const match = String(row.address || '').match(/^Dine-in \\| Table (\\d+)$/);
+  const match = String(row.address || '').match(/^Dine-in \| Table (\d+)$/);
   return { ...row, name: row.customer_name, tableNumber: match ? match[1] : null, createdAt: row.created_at };
 }
 function mapCatering(row) {
