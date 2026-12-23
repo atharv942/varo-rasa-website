@@ -533,3 +533,8 @@ nav a:hover, nav a.active { color: var(--primary); }
 .status-msg.success { color: #86d39a; }
 .status-msg.error { color: #ff8b8b; }
 
+
+/* Smooth fragment navigation to the inquiry form on mobile only. */
+@media (max-width: 820px) {
+  html { scroll-behavior: smooth; }
+}
