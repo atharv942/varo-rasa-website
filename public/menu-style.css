@@ -478,3 +478,27 @@ font-size: 0.78rem;
     font-size: 0.95rem;
   }
 }
+
+
+/* MENU PAGE HOME BUTTON */
+.site-header { position: relative; }
+.home-btn {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.5rem;
+  display: inline-block;
+  padding: 0.65rem 1.3rem;
+  border: 1px solid #c59d5f;
+  border-radius: 24px;
+  background: rgba(20,20,20,0.78);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  text-shadow: none;
+  transition: background .2s ease, color .2s ease;
+}
+.home-btn:hover { background: #c59d5f; color: #1a1a1a; }
+@media (max-width: 480px) {
+  .home-btn { top: 0.7rem; right: 0.7rem; padding: 0.5rem 0.9rem; font-size: 0.9rem; }
+}
