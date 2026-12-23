@@ -107,6 +107,19 @@
     <p>© 2026 VaRo RaSa Family Restaurant • Operated by Swami Caterers, Mahabaleshwar</p>
   </footer>
 
+  <script>
+    // Review links open the form directly on mobile only.
+    if (window.location.hash === "#share-your-experience") {
+      if (window.matchMedia("(max-width: 820px)").matches) {
+        window.addEventListener("load", () => {
+          document.getElementById("share-your-experience")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      } else {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        window.scrollTo(0, 0);
+      }
+    }
+  </script>
   <script src="review.js"></script>
 </body>
 </html>
