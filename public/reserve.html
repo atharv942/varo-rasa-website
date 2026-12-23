@@ -126,5 +126,24 @@
   </footer>
 
   <script src="reserve.js"></script>
+  <script>
+    // Directly open the booking form only on mobile devices.
+    (function () {
+      if (window.location.hash !== '#table-booking-details') return;
+
+      if (window.matchMedia('(max-width: 820px)').matches) {
+        window.addEventListener('load', function () {
+          document.getElementById('table-booking-details')?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        });
+      } else {
+        // Keep the normal top-of-page experience on desktop.
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        window.scrollTo(0, 0);
+      }
+    })();
+  </script>
 </body>
 </html>
