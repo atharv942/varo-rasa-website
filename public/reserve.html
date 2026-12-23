@@ -7,12 +7,14 @@
   <link rel="stylesheet" href="reserve.css" />
 
   <script>
-    // On mobile, every Contact link opens the Send an Inquiry section.
-    if (window.matchMedia("(max-width: 768px)").matches) {
-      document.querySelectorAll('a[href*="contact.html"]').forEach((link) => {
-        link.href = "./contact.html#send-an-inquiry";
-      });
-    }
+    // Wait until the page navigation exists before updating Contact links.
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.matchMedia("(max-width: 768px)").matches) {
+        document.querySelectorAll('a[href*="contact.html"]').forEach((link) => {
+          link.href = "./contact.html#send-an-inquiry";
+        });
+      }
+    });
   </script>
 </head>
 <body>
