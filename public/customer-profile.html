@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Profile | VaRo RaSa</title>
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    .profile-wrap{min-height:65vh;display:grid;place-items:center;padding:48px 16px;background:#f8f7f4}
+    .profile-card{width:min(100%,560px);background:#fff;border-radius:14px;padding:32px;box-shadow:0 8px 28px rgba(0,0,0,.09)}
+    .profile-card h2{color:#1a1a1a;margin-bottom:8px}
+    .profile-intro{color:#6b7280;margin-bottom:24px}
+    .profile-row{padding:16px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:16px}
+    .profile-row span:first-child{color:#6b7280}
+    .profile-row strong{text-align:right;overflow-wrap:anywhere;color:#222}
+    .profile-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+    .profile-actions a,.profile-actions button{flex:1;min-width:130px}
+    .profile-logout{border:0;border-radius:5px;padding:12px 20px;background:#9a3412;color:#fff;font:inherit;cursor:pointer}
+    #profileStatus{margin-top:16px;color:#9a3412}
+    @media(max-width:480px){.profile-card{padding:22px}.profile-row{flex-direction:column;gap:5px}.profile-row strong{text-align:left}}
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="logo"><h1>VaRo RaSa</h1><span>AC Pure Veg • Operated by Swami Caterers</span></div>
+      <nav><ul class="nav-links"><li><a href="/index.html">Home</a></li><li><a href="/menu.html">Menu</a></li></ul></nav>
+    </div>
+  </header>
+  <main class="profile-wrap">
+    <section class="profile-card" aria-labelledby="profileTitle">
+      <h2 id="profileTitle">My Customer Profile</h2>
+      <p class="profile-intro">Your registered account details.</p>
+      <div class="profile-row"><span>Full name</span><strong id="profileName">Loading...</strong></div>
+      <div class="profile-row"><span>Mobile number</span><strong id="profileMobile">Loading...</strong></div>
+      <div class="profile-row"><span>Customer ID</span><strong id="profileId">Loading...</strong></div>
+      <div class="profile-row"><span>Registered on</span><strong id="profileCreated">Loading...</strong></div>
+      <div class="profile-actions">
+        <a class="btn btn-primary" href="/index.html">Back to Home</a>
+        <button class="profile-logout" type="button" id="profileLogoutBtn">Logout</button>
+      </div>
+      <p id="profileStatus" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script>
+    const statusEl = document.getElementById('profileStatus');
+    async function loadProfile() {
+      try {
+        const response = await fetch('/api/customer/profile', { credentials: 'same-origin' });
+        const data = await response.json();
+        if (response.status === 401) { window.location.replace('/customer-login.html'); return; }
+        if (!response.ok) throw new Error(data.message || 'Could not load profile.');
+        document.getElementById('profileName').textContent = data.customer.fullName || '—';
+        document.getElementById('profileMobile').textContent = data.customer.mobile || '—';
+        document.getElementById('profileId').textContent = String(data.customer.id);
+        const created = data.customer.createdAt;
+        document.getElementById('profileCreated').textContent = created ? new Date(created).toLocaleDateString() : 'Not available';
+      } catch (error) {
+        statusEl.textContent = error.message || 'Could not load your profile.';
+      }
+    }
+    document.getElementById('profileLogoutBtn').addEventListener('click', async () => {
+      const button = document.getElementById('profileLogoutBtn');
+      button.disabled = true;
+      statusEl.textContent = 'Logging out...';
+      try {
+        const response = await fetch('/api/customer/logout', { method: 'POST', credentials: 'same-origin' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Logout failed.');
+        window.location.replace('/customer-login.html');
+      } catch (error) {
+        button.disabled = false;
+        statusEl.textContent = error.message || 'Unable to logout.';
+      }
+    });
+    loadProfile();
+  </script>
+</body>
+</html>
