@@ -46,6 +46,38 @@
       </div>
     </div>
 
+    <!-- Manage Menu -->
+    <section class="dashboard-card" id="manageMenu">
+      <h3>Manage Menu</h3>
+      <form id="menuForm" class="menu-admin-form">
+        <input type="hidden" id="menuItemId" />
+        <label>Category
+          <select id="menuCategory" required>
+            <option value="breakfast">Breakfast</option>
+            <option value="starters">Starters</option>
+            <option value="mains">Main Course</option>
+            <option value="rice-breads">Rice &amp; Breads</option>
+            <option value="desserts-drinks">Desserts &amp; Drinks</option>
+          </select>
+        </label>
+        <label>Section name<input id="menuSection" maxlength="120" required placeholder="e.g. SOUP" /></label>
+        <label>Dish name<input id="menuName" maxlength="180" required placeholder="Dish name" /></label>
+        <label>Price (₹)<input id="menuPrice" maxlength="80" required placeholder="e.g. 150 or 150 / 180" /></label>
+        <label>Description<input id="menuDescription" maxlength="500" placeholder="Optional description" /></label>
+        <div class="menu-form-actions">
+          <button class="btn btn-primary" type="submit" id="menuSaveButton">Add Menu Item</button>
+          <button class="btn btn-secondary" type="button" onclick="resetMenuForm()">Clear</button>
+        </div>
+      </form>
+      <p id="menuMessage" role="status" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table id="menuTable">
+          <thead><tr><th>Category</th><th>Section</th><th>Dish</th><th>Price</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Table Bookings Section -->
     <section class="dashboard-card">
       <h3>Table Bookings</h3>
@@ -135,6 +167,7 @@
           return;
         }
         const types = ['bookings', 'orders', 'catering'];
+        await loadMenuAdmin();
         for (const t of types) {
           const res = await fetch('/api/' + t, { credentials: 'same-origin' });
           if (res.status === 401) { location.replace('/admin-login.html'); return; }
@@ -166,6 +199,76 @@
       } catch (error) {
         alert(error.message || 'Unable to load admin data. Please refresh.');
       }
+    }
+
+    function resetMenuForm() {
+      document.getElementById('menuForm').reset();
+      document.getElementById('menuItemId').value = '';
+      document.getElementById('menuSaveButton').textContent = 'Add Menu Item';
+    }
+
+    async function loadMenuAdmin() {
+      const res = await fetch('/api/admin/menu', { credentials: 'same-origin' });
+      if (res.status === 401) { location.replace('/admin-login.html'); return; }
+      if (!res.ok) throw new Error('Could not load menu items.');
+      const items = await res.json();
+      const tbody = document.querySelector('#menuTable tbody');
+      tbody.innerHTML = items.map(item => `<tr>
+        <td>${escapeHtml(item.category)}</td>
+        <td>${escapeHtml(item.section)}</td>
+        <td>${escapeHtml(item.name)}</td>
+        <td>₹${escapeHtml(item.price)}</td>
+        <td>
+          <button class="btn btn-secondary" type="button" onclick="editMenuItem(${Number(item.id)})">Edit</button>
+          <button class="btn-danger" type="button" onclick="deleteMenuItem(${Number(item.id)})">Delete</button>
+        </td>
+      </tr>`).join('');
+      window.adminMenuItems = items;
+    }
+
+    function editMenuItem(id) {
+      const item = (window.adminMenuItems || []).find(row => Number(row.id) === id);
+      if (!item) return;
+      document.getElementById('menuItemId').value = item.id;
+      document.getElementById('menuCategory').value = item.category;
+      document.getElementById('menuSection').value = item.section;
+      document.getElementById('menuName').value = item.name;
+      document.getElementById('menuPrice').value = item.price;
+      document.getElementById('menuDescription').value = item.description || '';
+      document.getElementById('menuSaveButton').textContent = 'Update Menu Item';
+      document.getElementById('manageMenu').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.getElementById('menuForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const id = document.getElementById('menuItemId').value;
+      const payload = {
+        category: document.getElementById('menuCategory').value,
+        section: document.getElementById('menuSection').value.trim(),
+        name: document.getElementById('menuName').value.trim(),
+        price: document.getElementById('menuPrice').value.trim(),
+        description: document.getElementById('menuDescription').value.trim()
+      };
+      const res = await fetch(id ? '/api/admin/menu/' + id : '/api/admin/menu', {
+        method: id ? 'PUT' : 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json().catch(() => ({}));
+      const message = document.getElementById('menuMessage');
+      message.textContent = result.message || (res.ok ? 'Saved.' : 'Could not save menu item.');
+      if (!res.ok) return;
+      resetMenuForm();
+      await loadMenuAdmin();
+    });
+
+    async function deleteMenuItem(id) {
+      if (!confirm('Delete this menu item?')) return;
+      const res = await fetch('/api/admin/menu/' + id, { method: 'DELETE', credentials: 'same-origin' });
+      const result = await res.json().catch(() => ({}));
+      document.getElementById('menuMessage').textContent = result.message || (res.ok ? 'Deleted.' : 'Delete failed.');
+      if (res.ok) await loadMenuAdmin();
     }
 
     async function updateStatus(type, id, status) {
