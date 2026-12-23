@@ -5,9 +5,9 @@
 </style></head><body>
 <header><div class="head"><div class="brand"><strong>VaRo RaSa · Waiter Panel</strong><span>Take a dine-in order</span></div><button class="logout" id="logoutButton" type="button">Logout</button></div></header>
 <main><section class="intro"><h1>Take Table Order</h1><p>Select the table, add dishes and quantities, then place the order. It will be saved to the restaurant database.</p></section>
-<div class="layout"><section class="panel"><div class="table-field"><div class="field"><label for="tableNumber">Table Number</label><input id="tableNumber" type="number" min="1" max="999" step="1" inputmode="numeric" placeholder="Enter table number" required></div></div>
+<div class="layout"><section class="panel">
 <h2>Choose Menu Items</h2><div class="filters"><input id="search" type="search" placeholder="Search dishes…"><select id="category"><option value="">All categories</option></select></div><div class="menu-list" id="menuList"><div class="empty-menu">Loading menu…</div></div></section>
-<aside class="panel"><h2>Current Order</h2><div id="cart"><div class="cart-empty">No items added yet.</div></div><div class="total"><span>Total Bill</span><strong id="total">₹0</strong></div><button class="place" id="placeOrder" type="button" disabled>Place Order</button><p id="message" role="status" aria-live="polite"></p></aside></div></main>
+<aside class="panel"><div class="table-field"><div class="field"><label for="tableNumber">Table Number</label><input id="tableNumber" type="number" min="1" max="999" step="1" inputmode="numeric" placeholder="Enter table number" required></div></div><h2>Current Order</h2><div id="cart"><div class="cart-empty">No items added yet.</div></div><div class="total"><span>Total Bill</span><strong id="total">₹0</strong></div><button class="place" id="placeOrder" type="button" disabled>Place Order</button><p id="message" role="status" aria-live="polite"></p></aside></div></main>
 <script>
 let menuItems=[];const cart=new Map();let pendingRequestKey=null;let pendingSignature=null;
 const money=v=>'₹'+Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:2});
