@@ -504,35 +504,31 @@ font-size: 0.78rem;
 }
 
 
-/* DESKTOP MENU: SHOW TWO DISHES SIDE BY SIDE IN EACH CATEGORY */
-@media (min-width: 769px) {
-  .menu-list {
-    display: grid;
+/* MOBILE ONLY: USE THE DESKTOP TWO-CATEGORY LAYOUT */
+@media (max-width: 768px) {
+  .menu-container {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
-    row-gap: 12px;
+    gap: 1rem;
+  }
+
+  .card-content {
+    padding: 1.4rem 0.5rem;
+  }
+
+  .menu-list {
+    display: block;
   }
 
   .menu-list li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
     align-items: baseline;
-    column-gap: 8px;
-    min-width: 0;
-    margin-bottom: 0;
-  }
-
-  .menu-list li span:first-child {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    justify-content: space-between;
+    gap: 5px;
+    margin-bottom: 0.65rem;
   }
 
   .menu-list li .dots {
-    display: none;
-  }
-
-  .menu-list li .price {
-    white-space: nowrap;
+    display: block;
   }
 }
 
