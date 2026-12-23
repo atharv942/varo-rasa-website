@@ -319,6 +319,13 @@ h3 {
 
 /* MOBILE */
 @media (max-width: 768px) {
+  /* Hide the Contact navigation option on the Contact page on mobile only. */
+  .navbar nav a.active {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
   .navbar {
     padding: 12px 0;
   }
