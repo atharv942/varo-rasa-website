@@ -431,7 +431,7 @@ app.post('/api/waiter/logout', (req, res) => {
   clearSessionCookie(res);
   return res.json({ success: true, message: 'Logout successful.' });
 });
-app.get('/api/waiter/menu', requireWaiter, async (req, res) => {
+app.get('/api/waiter/recent-orders', requireWaiter, async (req, res) => {\n  try {\n    const [rows] = await pool.query(\"SELECT * FROM orders WHERE address LIKE 'Dine-in | Table %' ORDER BY id DESC LIMIT 8\");\n    return res.json(rows.map(mapOrder));\n  } catch (error) { return sendDbError(res, error); }\n});\napp.get('/api/waiter/menu', requireWaiter, async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT id, category, section_name AS section, item_name AS name, price, description FROM menu_items WHERE is_available = 1 ORDER BY category, section_name, id');
     return res.json(rows);
