@@ -104,6 +104,134 @@ function mapCatering(row) {
   };
 }
 
+async function ensureMenuTable() {
+  await pool.query(`CREATE TABLE IF NOT EXISTS menu_items (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    category VARCHAR(60) NOT NULL,
+    section_name VARCHAR(120) NOT NULL,
+    item_name VARCHAR(180) NOT NULL,
+    price VARCHAR(80) NOT NULL,
+    description VARCHAR(500) NULL,
+    is_available TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_menu_category_available (category, is_available)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+  const [countRows] = await pool.query('SELECT COUNT(*) AS total FROM menu_items');
+  if (Number(countRows[0].total) === 0) {
+    const seedItems = [
+      ["breakfast", "BREAKFAST", "Poha", "Rs 60"],
+      ["breakfast", "BREAKFAST", "Upma", "Rs 70"],
+      ["breakfast", "BREAKFAST", "Puri Bhaji", "Rs 130"],
+      ["breakfast", "BREAKFAST", "Aloo Paratha", "Rs 120"],
+      ["breakfast", "BREAKFAST", "Green Peas Poha", "Rs 80"],
+      ["breakfast", "BREAKFAST", "Paneer Paratha", "Rs 140"],
+      ["breakfast", "SOUTH INDIAN BREAKFAST", "Masala Dosa", "Rs 140"],
+      ["breakfast", "SOUTH INDIAN BREAKFAST", "Sada Dosa", "Rs 120"],
+      ["breakfast", "SOUTH INDIAN BREAKFAST", "Mysore Dosa", "Rs 150"],
+      ["breakfast", "SOUTH INDIAN BREAKFAST", "Mysore Masala Dosa", "Rs 160"],
+      ["breakfast", "SOUTH INDIAN BREAKFAST", "Butter Dosa", "Rs 130"],
+      ["breakfast", "SOUTH INDIAN BREAKFAST", "Onion Uttappa", "Rs 140"],
+      ["breakfast", "SOUTH INDIAN BREAKFAST", "Plain Uttappa", "Rs 120"],
+      ["breakfast", "SOUTH INDIAN BREAKFAST", "Tomato Omlet", "Rs 140"],
+      ["breakfast", "SOUTH INDIAN BREAKFAST", "Idli Sambar", "Rs 120"],
+      ["breakfast", "SNACKS", "Bread Butter", "Rs 40"],
+      ["breakfast", "SNACKS", "Bread Butter Jam", "Rs 50"],
+      ["breakfast", "SNACKS", "Bread Butter Toast", "Rs 60"],
+      ["breakfast", "SNACKS", "Bread Butter Toast Jam", "Rs 80"],
+      ["breakfast", "SNACKS", "Onion Pakoda", "Rs 140"],
+      ["breakfast", "SNACKS", "Potato Pakoda", "Rs 140"],
+      ["breakfast", "SNACKS", "Paneer Pakoda", "Rs 150"],
+      ["breakfast", "SNACKS", "Mix Pakoda", "Rs 160"],
+      ["breakfast", "SNACKS", "Maggi / Masala Maggi", "Rs 60 / 90"],
+      ["starters", "SOUP", "Veg Manchow Soup", "Rs 160"],
+      ["starters", "SOUP", "Tomato Soup", "Rs 160"],
+      ["starters", "SOUP", "Hot and Sour Soup", "Rs 170"],
+      ["starters", "STARTERS", "Paneer Chilly Dry / Gravy", "Rs 250 / 260"],
+      ["starters", "STARTERS", "Manchurian Chilly", "Rs 210 / 230"],
+      ["starters", "STARTERS", "Paneer Crispy", "Rs 260"],
+      ["starters", "STARTERS", "Gobi Manchurian", "Rs 230"],
+      ["starters", "STARTERS", "Paneer 65", "Rs 260"],
+      ["starters", "STARTERS", "Garlic Fry", "Rs 150"],
+      ["mains", "ACCOMPANIMENTS", "Fried Papad", "Rs 40"],
+      ["mains", "ACCOMPANIMENTS", "Roasted Papad", "Rs 30"],
+      ["mains", "ACCOMPANIMENTS", "Masala Papad", "Rs 60"],
+      ["mains", "ACCOMPANIMENTS", "Vegetable Raita", "Rs 100"],
+      ["mains", "ACCOMPANIMENTS", "Curd", "Rs 70"],
+      ["mains", "THALI (NO SHARING)", "Punjabi Thali", "Rs 250"],
+      ["mains", "THALI (NO SHARING)", "Maharashtrian Thali", "Rs 230"],
+      ["mains", "THALI (NO SHARING)", "Pithal Bhakari", "Rs 210"],
+      ["mains", "DAL", "Dal Fry", "Rs 200"],
+      ["mains", "DAL", "Dal Tadka", "Rs 220"],
+      ["mains", "DAL", "Plain Dal", "Rs 140"],
+      ["mains", "DAL", "Dal Kolhapuri", "Rs 240"],
+      ["mains", "PANEER SPECIAL", "Paneer Masala", "Rs 250"],
+      ["mains", "PANEER SPECIAL", "Paneer Mutter Masala", "Rs 240"],
+      ["mains", "PANEER SPECIAL", "Paneer Butter Masala", "Rs 270"],
+      ["mains", "PANEER SPECIAL", "Paneer Tikka Masala", "Rs 280"],
+      ["mains", "PANEER SPECIAL", "Paneer Handi", "Rs 330"],
+      ["mains", "PANEER SPECIAL", "Paneer Kolhapuri", "Rs 280"],
+      ["mains", "PANEER SPECIAL", "Kaju Paneer Masala", "Rs 280"],
+      ["mains", "PANEER SPECIAL", "Paneer Bhurji", "Rs 250"],
+      ["mains", "PANEER SPECIAL", "Paneer Kadai", "Rs 240"],
+      ["mains", "CURRIES", "Veg Kadai", "Rs 250"],
+      ["mains", "CURRIES", "Veg Kolhapuri", "Rs 250"],
+      ["mains", "CURRIES", "Veg Handi", "Rs 370"],
+      ["mains", "CURRIES", "Mix Veg", "Rs 230"],
+      ["mains", "CURRIES", "Veg Kofta", "Rs 250"],
+      ["mains", "CURRIES", "Bhendi Masala", "Rs 240"],
+      ["mains", "CURRIES", "Bhendi Fry", "Rs 210"],
+      ["mains", "CURRIES", "Baigan Masala", "Rs 230"],
+      ["mains", "CURRIES", "Aloo Jeera", "Rs 210"],
+      ["mains", "CURRIES", "Kaju Masala", "Rs 290"],
+      ["mains", "CURRIES", "Kaju Curry", "Rs 290"],
+      ["mains", "CURRIES", "Veg Makhanwala", "Rs 260"],
+      ["mains", "CURRIES", "Aloo Mutter", "Rs 260"],
+      ["mains", "CURRIES", "Sev Bhaji", "Rs 270"],
+      ["mains", "CURRIES", "Veg Pahadi", "Rs 320"],
+      ["mains", "CURRIES", "Green Peas Masala", "Rs 210"],
+      ["rice-breads", "RICE AND BIRYANI", "Jeera Rice Half / Full", "Rs 120 / 130"],
+      ["rice-breads", "RICE AND BIRYANI", "Steam Rice Half / Full", "Rs 110 / 140"],
+      ["rice-breads", "RICE AND BIRYANI", "Veg Pulav", "Rs 240"],
+      ["rice-breads", "RICE AND BIRYANI", "Paneer Pulav", "Rs 250"],
+      ["rice-breads", "RICE AND BIRYANI", "Veg Biryani", "Rs 270"],
+      ["rice-breads", "RICE AND BIRYANI", "Dal Khichadi", "Rs 150"],
+      ["rice-breads", "RICE AND BIRYANI", "Curd Rice", "Rs 200"],
+      ["rice-breads", "RICE AND BIRYANI", "Lemon Rice", "Rs 200"],
+      ["rice-breads", "CHINESE", "Veg Fried Rice", "Rs 240"],
+      ["rice-breads", "CHINESE", "Veg Schezwan Fried Rice", "Rs 250"],
+      ["rice-breads", "CHINESE", "Veg Triple Fried Rice", "Rs 280"],
+      ["rice-breads", "CHINESE", "Veg Hakka Noodles", "Rs 240"],
+      ["rice-breads", "CHINESE", "Veg Schezwan Noodles", "Rs 250"],
+      ["rice-breads", "INDIAN BREADS", "Tawa Paratha", "Rs 40"],
+      ["rice-breads", "INDIAN BREADS", "Chapati", "Rs 30"],
+      ["rice-breads", "INDIAN BREADS", "Butter Chapati", "Rs 35"],
+      ["rice-breads", "INDIAN BREADS", "Roti", "Rs 35"],
+      ["rice-breads", "INDIAN BREADS", "Butter Roti", "Rs 40"],
+      ["rice-breads", "INDIAN BREADS", "Naan", "Rs 60"],
+      ["rice-breads", "INDIAN BREADS", "Butter Naan", "Rs 80"],
+      ["rice-breads", "INDIAN BREADS", "Butter Garlic Naan", "Rs 100"],
+      ["rice-breads", "INDIAN BREADS", "Bhakari", "Rs 45"],
+      ["desserts-drinks", "DESSERTS", "Gulab Jamun", "Rs 80"],
+      ["desserts-drinks", "DESSERTS", "Sevai Kheer", "Rs 90"],
+      ["desserts-drinks", "BEVERAGES", "Tea", "Rs 40"],
+      ["desserts-drinks", "BEVERAGES", "Coffee", "Rs 50"],
+      ["desserts-drinks", "BEVERAGES", "Black Tea", "Rs 30"],
+      ["desserts-drinks", "BEVERAGES", "Black Coffee", "Rs 40"],
+      ["desserts-drinks", "BEVERAGES", "Hot Chocolate", "Rs 70"],
+      ["desserts-drinks", "BEVERAGES", "Buttermilk", "Rs 60"],
+      ["desserts-drinks", "BEVERAGES", "Masala Buttermilk", "Rs 80"],
+      ["desserts-drinks", "BEVERAGES", "Lassi", "Rs 80"],
+      ["desserts-drinks", "BEVERAGES", "Fresh Lime Soda", "Rs 70"],
+      ["desserts-drinks", "BEVERAGES", "Fresh Lime Water", "Rs 50"],
+      ["desserts-drinks", "BEVERAGES", "Soda", "Rs 40"],
+      ["desserts-drinks", "BEVERAGES", "Aerated Soft Drink", "Rs 50"],
+      ["desserts-drinks", "BEVERAGES", "Packaged Drinking Water", "Rs 20"]
+    ];
+    await pool.query('INSERT INTO menu_items (category, section_name, item_name, price) VALUES ?', [seedItems]);
+  }
+}
+
 async function ensureSupportTables() {
   // These extra tables support the existing contact, review and customer pages.
   await pool.query(`CREATE TABLE IF NOT EXISTS contacts (
@@ -130,6 +258,56 @@ async function ensureSupportTables() {
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
 }
+
+// PUBLIC MENU AND ADMIN MENU MANAGEMENT.
+app.get('/api/menu', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT id, category, section_name AS section, item_name AS name, price, description FROM menu_items WHERE is_available = 1 ORDER BY category, section_name, id');
+    return res.json(rows);
+  } catch (error) { return sendDbError(res, error); }
+});
+app.get('/api/admin/menu', requireAdmin, async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT id, category, section_name AS section, item_name AS name, price, description, is_available AS available FROM menu_items ORDER BY category, section_name, id');
+    return res.json(rows);
+  } catch (error) { return sendDbError(res, error); }
+});
+function validateMenuItem(body) {
+  const category = String(body.category || '').trim();
+  const section = String(body.section || '').trim();
+  const name = String(body.name || '').trim();
+  const price = String(body.price || '').trim();
+  const description = String(body.description || '').trim();
+  const categories = ['breakfast', 'starters', 'mains', 'rice-breads', 'desserts-drinks'];
+  if (!categories.includes(category) || !section || section.length > 120 || !name || name.length > 180 || !price || price.length > 80 || description.length > 500) return null;
+  return { category, section, name, price, description };
+}
+app.post('/api/admin/menu', requireAdmin, async (req, res) => {
+  try {
+    const item = validateMenuItem(req.body || {});
+    if (!item) return res.status(400).json({ success: false, message: 'Please enter valid menu details.' });
+    const [result] = await pool.execute('INSERT INTO menu_items (category, section_name, item_name, price, description, is_available) VALUES (?, ?, ?, ?, ?, 1)', [item.category, item.section, item.name, item.price, item.description || null]);
+    return res.status(201).json({ success: true, id: result.insertId, message: 'Menu item added.' });
+  } catch (error) { return sendDbError(res, error); }
+});
+app.put('/api/admin/menu/:id', requireAdmin, async (req, res) => {
+  try {
+    if (!/^\\d+$/.test(String(req.params.id))) return res.status(400).json({ success: false, message: 'Invalid menu item ID.' });
+    const item = validateMenuItem(req.body || {});
+    if (!item) return res.status(400).json({ success: false, message: 'Please enter valid menu details.' });
+    const [result] = await pool.execute('UPDATE menu_items SET category = ?, section_name = ?, item_name = ?, price = ?, description = ? WHERE id = ?', [item.category, item.section, item.name, item.price, item.description || null, req.params.id]);
+    if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Menu item not found.' });
+    return res.json({ success: true, message: 'Menu item updated.' });
+  } catch (error) { return sendDbError(res, error); }
+});
+app.delete('/api/admin/menu/:id', requireAdmin, async (req, res) => {
+  try {
+    if (!/^\\d+$/.test(String(req.params.id))) return res.status(400).json({ success: false, message: 'Invalid menu item ID.' });
+    const [result] = await pool.execute('DELETE FROM menu_items WHERE id = ?', [req.params.id]);
+    if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Menu item not found.' });
+    return res.json({ success: true, message: 'Menu item deleted.' });
+  } catch (error) { return sendDbError(res, error); }
+});
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
@@ -365,6 +543,7 @@ async function start() {
     await connection.ping();
     connection.release();
     await ensureSupportTables();
+    await ensureMenuTable();
     app.listen(PORT, () => console.log(`VaRo RaSa server listening on port ${PORT}; MySQL connected.`));
   } catch (error) {
     console.error('Server startup failed:', error.message);
