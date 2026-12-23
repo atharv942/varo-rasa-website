@@ -11,22 +11,12 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Customer entry flow: registration -> login -> existing home page.
+// Open the public restaurant homepage directly. Retire the customer
+// registration/login pages while keeping existing profile and logout support.
 app.use((req, res, next) => {
-  const session = getSession(req);
-  const isHome = req.path === '/' || req.path === '/index.html';
-  const isCustomerEntry = req.path === '/regist.html' || req.path === '/customer-login.html';
-
-  if (isHome) {
-    if (session && session.role === 'customer') return next();
-    if (session && session.role === 'admin') return res.redirect('/admin.html');
-    return res.redirect('/regist.html');
-  }
-
-  if (isCustomerEntry && session && session.role === 'customer') {
+  if (req.path === '/regist.html' || req.path === '/customer-login.html') {
     return res.redirect('/index.html');
   }
-
   next();
 });
 

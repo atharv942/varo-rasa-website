@@ -48,7 +48,7 @@
       try {
         const response = await fetch('/api/customer/profile', { credentials: 'same-origin' });
         const data = await response.json();
-        if (response.status === 401) { window.location.replace('/customer-login.html'); return; }
+        if (response.status === 401) { window.location.replace('/index.html'); return; }
         if (!response.ok) throw new Error(data.message || 'Could not load profile.');
         document.getElementById('profileName').textContent = data.customer.fullName || '—';
         document.getElementById('profileMobile').textContent = data.customer.mobile || '—';
@@ -67,7 +67,7 @@
         const response = await fetch('/api/customer/logout', { method: 'POST', credentials: 'same-origin' });
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || 'Logout failed.');
-        window.location.replace('/customer-login.html');
+        window.location.replace('/index.html');
       } catch (error) {
         button.disabled = false;
         statusEl.textContent = error.message || 'Unable to logout.';
