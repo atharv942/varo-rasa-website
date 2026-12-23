@@ -4,10 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <script>
-    // Jump to the profile section only on mobile; keep desktop at the top.
-    if (window.location.hash === "#my-customer-profile" &&
-        !window.matchMedia("(max-width: 768px)").matches) {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
+    // Match Delivery and Table Booking: smoothly scroll to the profile section on mobile only.
+    if (window.location.hash === "#my-customer-profile") {
+      if (window.matchMedia("(max-width: 820px)").matches) {
+        window.addEventListener("load", () => {
+          document.getElementById("my-customer-profile")?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+        });
+      } else {
+        // Keep the normal top-of-page experience on desktop.
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        window.scrollTo(0, 0);
+      }
     }
   </script>
   <title>Customer Profile | VaRo RaSa</title>
