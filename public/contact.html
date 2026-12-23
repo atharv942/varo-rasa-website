@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=1200, maximum-scale=2.0, user-scalable=yes">
+  <script>
+    // Enable the responsive vertical layout only on mobile devices.
+    if (window.screen.width <= 768) {
+      document.querySelector('meta[name="viewport"]').setAttribute(
+        "content",
+        "width=device-width, initial-scale=1.0"
+      );
+    }
+  </script>
   <title>Contact Us | VaRo RaSa Family Restaurant</title>
   <link rel="stylesheet" href="contact.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
