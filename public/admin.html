@@ -50,13 +50,13 @@
       <button type="button" class="btn btn-secondary" onclick="showDashboardOverview()">← Back to Dashboard</button>
     </div>
 
-    <div class="dashboard-guide" id="dashboardGuide">
+    <div class="dashboard-guide" id="dashboardGuide" hidden>
       <strong>Quick guide</strong>
       <span>Choose a section below to manage restaurant activity. Use Export to download booking or catering records.</span>
     </div>
 
     <!-- Manage Menu -->
-    <section class="dashboard-card" id="manageMenu">
+    <section class="dashboard-card" id="manageMenu" hidden>
       <h3>Manage Menu</h3>
       <form id="menuForm" class="menu-admin-form">
         <input type="hidden" id="menuItemId" />
@@ -88,7 +88,7 @@
     </section>
 
     <!-- Table Bookings Section -->
-    <section class="dashboard-card" id="bookingsSection">
+    <section class="dashboard-card" id="bookingsSection" hidden>
       <h3>Table Bookings</h3>
       <p class="card-hint">Review guest reservations and change their status when needed.</p>
       <div class="table-wrap">
@@ -109,7 +109,7 @@
     </section>
 
     <!-- Delivery Orders Section -->
-    <section class="dashboard-card" id="ordersSection">
+    <section class="dashboard-card" id="ordersSection" hidden>
       <h3>Delivery Orders</h3>
       <p class="card-hint">Check delivery details and keep order status up to date.</p>
       <div class="table-wrap">
@@ -130,7 +130,7 @@
     </section>
 
     <!-- Contact Inquiries Section -->
-    <section class="dashboard-card" id="contactsSection">
+    <section class="dashboard-card" id="contactsSection" hidden>
       <h3>Contact Inquiries</h3>
       <p class="card-hint">Messages submitted through the Contact page.</p>
       <div class="table-wrap">
@@ -151,7 +151,7 @@
     </section>
 
     <!-- Catering Inquiries Section -->
-    <section class="dashboard-card" id="cateringSection">
+    <section class="dashboard-card" id="cateringSection" hidden>
       <h3>Catering Inquiries</h3>
       <p class="card-hint">Review event requests, guest counts and inquiry status.</p>
       <div class="table-wrap">
