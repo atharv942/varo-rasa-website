@@ -94,7 +94,7 @@
       </div>
     </div>
 
-    <div class="form-card">
+    <div class="form-card" id="delivery-request-form">
       <h3>Place a Delivery / Takeaway Request</h3>
       <p class="subtitle">Submit your items below and we will call to confirm your order.</p>
 
@@ -208,6 +208,21 @@
         orderStatus.classList.add('error');
       }
     });
+  </script>
+
+
+  <script>
+    // Delivery links jump to the request form on mobile only.
+    if (window.location.hash === '#delivery-request-form') {
+      if (window.matchMedia('(max-width: 820px)').matches) {
+        window.addEventListener('load', () => {
+          document.getElementById('delivery-request-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      } else {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        window.scrollTo(0, 0);
+      }
+    }
   </script>
 
 </body>
