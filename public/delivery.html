@@ -166,6 +166,21 @@
       addressGroup.style.display = isPickup ? 'none' : 'block';
     });
 
+function getVaRoCustomerKey() {
+  const storageKey = 'varoCustomerKey';
+  let key = localStorage.getItem(storageKey);
+  if (!/^[a-f0-9-]{36}$/i.test(key || '')) {
+    key = (window.crypto && typeof window.crypto.randomUUID === 'function')
+      ? window.crypto.randomUUID()
+      : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+          const r = Math.random() * 16 | 0;
+          return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+        });
+    localStorage.setItem(storageKey, key);
+  }
+  return key.toLowerCase();
+}
+
     const deliveryForm = document.getElementById('deliveryForm');
     const orderStatus = document.getElementById('orderStatus');
 
@@ -181,7 +196,8 @@
         area: document.getElementById('area').value,
         address: document.getElementById('address').value,
         items: document.getElementById('items').value,
-        notes: document.getElementById('notes').value
+        notes: document.getElementById('notes').value,
+        customerKey: getVaRoCustomerKey()
       };
 
       try {
