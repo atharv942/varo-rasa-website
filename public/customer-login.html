@@ -74,7 +74,7 @@
         const data = await res.json();
 
         if (res.ok) {
-          localStorage.setItem('varoCustomer', JSON.stringify(data.customer));
+          // Authentication uses the server's HttpOnly session cookie; no credentials are stored in localStorage.
           statusMsg.textContent = `Welcome back, ${data.customer.fullName}! Redirecting...`;
           statusMsg.className = 'status-msg success';
           setTimeout(() => window.location.href = '/index.html', 1200);
