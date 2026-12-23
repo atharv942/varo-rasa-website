@@ -38,6 +38,18 @@
       </div>
     </div>
 
+    <section class="dashboard-overview" aria-label="Dashboard overview">
+      <a class="overview-card" href="#manageMenu"><span class="overview-icon">🍽️</span><span class="overview-label">Menu Items</span><strong id="menuCount">—</strong><small>Manage dishes and prices</small></a>
+      <a class="overview-card" href="#bookingsSection"><span class="overview-icon">📅</span><span class="overview-label">Table Bookings</span><strong id="bookingsCount">—</strong><small>View and update bookings</small></a>
+      <a class="overview-card" href="#ordersSection"><span class="overview-icon">🛵</span><span class="overview-label">Delivery Orders</span><strong id="ordersCount">—</strong><small>Track customer orders</small></a>
+      <a class="overview-card" href="#cateringSection"><span class="overview-icon">🎉</span><span class="overview-label">Catering Inquiries</span><strong id="cateringCount">—</strong><small>Manage event requests</small></a>
+    </section>
+
+    <div class="dashboard-guide">
+      <strong>Quick guide</strong>
+      <span>Choose a section below to manage restaurant activity. Use Export to download booking or catering records.</span>
+    </div>
+
     <!-- Manage Menu -->
     <section class="dashboard-card" id="manageMenu">
       <h3>Manage Menu</h3>
@@ -71,8 +83,9 @@
     </section>
 
     <!-- Table Bookings Section -->
-    <section class="dashboard-card">
+    <section class="dashboard-card" id="bookingsSection">
       <h3>Table Bookings</h3>
+      <p class="card-hint">Review guest reservations and change their status when needed.</p>
       <div class="table-wrap">
         <table id="bookingsTable">
           <thead>
@@ -91,8 +104,9 @@
     </section>
 
     <!-- Delivery Orders Section -->
-    <section class="dashboard-card">
+    <section class="dashboard-card" id="ordersSection">
       <h3>Delivery Orders</h3>
+      <p class="card-hint">Check delivery details and keep order status up to date.</p>
       <div class="table-wrap">
         <table id="ordersTable">
           <thead>
@@ -111,8 +125,9 @@
     </section>
 
     <!-- Catering Inquiries Section -->
-    <section class="dashboard-card">
+    <section class="dashboard-card" id="cateringSection">
       <h3>Catering Inquiries</h3>
+      <p class="card-hint">Review event requests, guest counts and inquiry status.</p>
       <div class="table-wrap">
         <table id="cateringTable">
           <thead>
@@ -165,6 +180,8 @@
           if (res.status === 401) { location.replace('/admin-login.html'); return; }
           if (!res.ok) throw new Error('Could not load ' + t + ' data.');
           const rows = await res.json();
+          const count = document.getElementById(t + 'Count');
+          if (count) count.textContent = rows.length;
           const tbody = document.querySelector('#' + t + 'Table tbody');
           tbody.innerHTML = rows.map(r => {
             let middleCells = '';
@@ -204,6 +221,8 @@
       if (res.status === 401) { location.replace('/admin-login.html'); return; }
       if (!res.ok) throw new Error('Could not load menu items.');
       const items = await res.json();
+      const count = document.getElementById('menuCount');
+      if (count) count.textContent = items.length;
       const tbody = document.querySelector('#menuTable tbody');
       tbody.innerHTML = items.map(item => `<tr>
         <td>${escapeHtml(item.category)}</td>
