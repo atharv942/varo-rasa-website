@@ -141,6 +141,8 @@
               <th>Phone</th>
               <th>Message</th>
               <th>Submitted</th>
+              <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -229,11 +231,6 @@
             let middleCells = '';
             if (t === 'contacts') {
               middleCells = `<td class="contact-message">${escapeHtml(r.message)}</td><td>${escapeHtml(r.createdAt)}</td>`;
-              return `<tr>
-                <td><strong>${escapeHtml(r.name)}</strong></td>
-                <td>${escapeHtml(r.phone)}</td>
-                ${middleCells}
-              </tr>`;
             } else if (t === 'bookings') {
               middleCells = `<td>${escapeHtml(r.date)} ${escapeHtml(r.time)}</td><td>${escapeHtml(r.guests)}</td>`;
             } else if (t === 'orders') {

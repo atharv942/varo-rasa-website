@@ -55,7 +55,7 @@
     }
     function renderRequests(data) {
       requestsEl.replaceChildren();
-      const groups = [['Table Bookings', data.requests.bookings], ['Food Orders', data.requests.orders], ['Catering Inquiries', data.requests.catering]];
+      const groups = [['Table Bookings', data.requests.bookings], ['Food Orders', data.requests.orders], ['Catering Inquiries', data.requests.catering], ['Contact Inquiries', data.requests.contacts || []]];
       let found = false;
       groups.forEach(([heading, rows]) => {
         if (!rows.length) return;
@@ -81,6 +81,8 @@
           if (row.items) details.push('Items: ' + row.items);
           if (row.address) details.push('Address: ' + row.address);
           if (row.details) details.push('Details: ' + row.details);
+          if (row.message) details.push('Message: ' + row.message);
+          if (row.phone) details.push('Phone: ' + row.phone);
           if (row.eventDate) details.push('Event date: ' + row.eventDate);
           if (row.total) details.push('Total: ₹' + row.total);
           if (details.length) addText(card, 'p', details.join(' • '), 'request-details');
