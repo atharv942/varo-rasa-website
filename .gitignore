@@ -1,0 +1,1 @@
+node_modules/\n.env\n.env.*\n!.env.example\nnpm-debug.log*\nyarn-debug.log*\n.DS_Store\n
