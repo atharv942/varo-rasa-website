@@ -39,7 +39,6 @@ const pool = mysql.createPool({
 
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 const validMobile = (v) => /^\d{10}$/.test(String(v || '').trim());
-const validCustomerKey = (v) => /^[a-f0-9-]{36}$/i.test(String(v || '').trim());
 const clientIp = (req) => String(req.ip || req.socket?.remoteAddress || '').replace(/^::ffff:/, '').slice(0, 45);
 const first = (...values) => values.find(has);
 const nowIso = () => new Date().toISOString();
@@ -59,6 +58,23 @@ function setSessionCookie(res, token) {
 function clearSessionCookie(res) {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   res.setHeader('Set-Cookie', `varo_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`);
+}
+function readCustomerKey(req) {
+  const cookie = req.headers.cookie || '';
+  const match = cookie.match(/(?:^|;\\s*)varo_customer=([a-f0-9-]{36})(?:;|$)/i);
+  return match ? match[1].toLowerCase() : null;
+}
+function getOrCreateCustomerKey(req, res) {
+  const existing = readCustomerKey(req);
+  if (existing) return existing;
+  const key = crypto.randomUUID().toLowerCase();
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.append('Set-Cookie', `varo_customer=${key}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000${secure}`);
+  return key;
+}
+function clearCustomerCookie(res) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.append('Set-Cookie', `varo_customer=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`);
 }
 function createSession(role, userId = null) {
   const token = crypto.randomBytes(32).toString('hex');
@@ -350,7 +366,7 @@ async function createBooking(req, res) {
     const time = first(b.time, b.booking_time, b.bookingTime) || null;
     const guests = safeNumber(first(b.guests, b.guest_id), 1);
     const notes = [first(b.seating), first(b.notes), first(b.message)].filter(Boolean).join(' | ');
-    const customerKey = validCustomerKey(b.customerKey) ? String(b.customerKey).toLowerCase() : null;
+    const customerKey = getOrCreateCustomerKey(req, res);
     const ip = clientIp(req);
     const [result] = await pool.execute(
       `INSERT INTO bookings (booking_date, booking_time, customer_name, guests, message, phone, status, customer_key, customer_ip)
@@ -377,7 +393,7 @@ async function createOrder(req, res) {
     }
     const total = safeNumber(first(b.total, b.amount), 0);
     const fullAddress = [address, first(b.area), first(b.orderType)].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' | ');
-    const customerKey = validCustomerKey(b.customerKey) ? String(b.customerKey).toLowerCase() : null;
+    const customerKey = getOrCreateCustomerKey(req, res);
     const ip = clientIp(req);
     const [result] = await pool.execute(
       `INSERT INTO orders (address, customer_name, items, phone, status, total, customer_key, customer_ip)
@@ -400,7 +416,7 @@ app.post('/api/catering', async (req, res) => {
     const details = [first(b.eventType), first(b.details), first(b.event), first(b.message)].filter(Boolean).join(' | ') || null;
     const eventDate = first(b.eventDate, b.event_date, b.date) || null;
     const guests = safeNumber(first(b.guests, b.guestCount), 0);
-    const customerKey = validCustomerKey(b.customerKey) ? String(b.customerKey).toLowerCase() : null;
+    const customerKey = getOrCreateCustomerKey(req, res);
     const ip = clientIp(req);
     const [result] = await pool.execute(
       `INSERT INTO catering (customer_name, phone, details, event_date, guests, status, customer_key, customer_ip)
@@ -500,8 +516,7 @@ app.get('/api/admin/session', requireAdmin, (req, res) => res.json({ success: tr
 app.get('/api/customer/session', requireCustomer, (req, res) => res.json({ success: true, authenticated: true, customerId: req.authSession.userId }));
 app.get('/api/customer/profile', async (req, res) => {
   try {
-    const customerKey = String(req.query.customerKey || '').toLowerCase();
-    if (!validCustomerKey(customerKey)) return res.status(400).json({ success: false, message: 'Customer profile key is invalid.' });
+    const customerKey = getOrCreateCustomerKey(req, res);
     const [bookings] = await pool.execute('SELECT id, customer_name AS name, booking_date AS date, booking_time AS time, guests, status, created_at AS createdAt FROM bookings WHERE customer_key = ? ORDER BY id DESC', [customerKey]);
     const [orders] = await pool.execute('SELECT id, customer_name AS name, items, address, total, status, created_at AS createdAt FROM orders WHERE customer_key = ? ORDER BY id DESC', [customerKey]);
     const [catering] = await pool.execute('SELECT id, customer_name AS name, details, event_date AS eventDate, guests, status, created_at AS createdAt FROM catering WHERE customer_key = ? ORDER BY id DESC', [customerKey]);
@@ -522,6 +537,7 @@ app.post('/api/customer/logout', (req, res) => {
   const token = readSessionToken(req);
   if (token) sessions.delete(token);
   clearSessionCookie(res);
+  clearCustomerCookie(res);
   return res.json({ success: true, message: 'Logout successful.' });
 });
 
