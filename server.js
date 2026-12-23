@@ -33,7 +33,7 @@ const sessions = new Map();
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 function readSessionToken(req) {
   const cookie = req.headers.cookie || '';
-  const match = cookie.match(/(?:^|;\\s*)varo_session=([a-f0-9]{64})(?:;|$)/);
+  const match = cookie.match(/(?:^|;\s*)varo_session=([a-f0-9]{64})(?:;|$)/);
   return match ? match[1] : null;
 }
 function setSessionCookie(res, token) {
