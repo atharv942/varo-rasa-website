@@ -117,11 +117,16 @@
   <!-- Admin Dashboard Script -->
   <script>
     async function adminLogout() {
-      await fetch("/api/logout", { method: "POST" });
-      location.href = "/admin-login";
+      await fetch("/api/logout", { method: "POST", credentials: "same-origin" });
+      location.href = "/admin-login.html";
     }
 
     async function loadAdmin() {
+      const sessionRes = await fetch('/api/admin/session', { credentials: 'same-origin' });
+      if (!sessionRes.ok) {
+        location.replace('/admin-login.html');
+        return;
+      }
       const types = ['bookings', 'orders', 'catering'];
 
       for (const t of types) {
@@ -174,6 +179,7 @@
     async function updateStatus(type, id, status) {
       await fetch(`/api/${type}/${id}`, {
         method: 'PUT',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
       });
@@ -181,7 +187,7 @@
 
     async function deleteRow(type, id) {
       if (!confirm('Are you sure you want to delete this record?')) return;
-      await fetch(`/api/${type}/${id}`, { method: 'DELETE' });
+      await fetch(`/api/${type}/${id}`, { method: 'DELETE', credentials: 'same-origin' });
       loadAdmin();
     }
 
