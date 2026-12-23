@@ -488,6 +488,16 @@ app.post('/api/admin/login', (req, res) => {
 });
 app.get('/api/admin/session', requireAdmin, (req, res) => res.json({ success: true, authenticated: true }));
 app.get('/api/customer/session', requireCustomer, (req, res) => res.json({ success: true, authenticated: true, customerId: req.authSession.userId }));
+app.get('/api/customer/profile', requireCustomer, async (req, res) => {
+  try {
+    const [rows] = await pool.execute(
+      'SELECT id, full_name AS fullName, mobile, created_at AS createdAt FROM customers WHERE id = ? LIMIT 1',
+      [req.authSession.userId]
+    );
+    if (!rows.length) return res.status(404).json({ success: false, message: 'Customer profile not found.' });
+    return res.json({ success: true, customer: rows[0] });
+  } catch (error) { return sendDbError(res, error); }
+});
 app.post('/api/customer/logout', (req, res) => {
   const token = readSessionToken(req);
   if (token) sessions.delete(token);
