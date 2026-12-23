@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const mysql = require('mysql2/promise');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '1mb' }));
@@ -38,6 +39,7 @@ const pool = mysql.createPool({
 
 const has = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 const validMobile = (v) => /^\d{10}$/.test(String(v || '').trim());
+const clientIp = (req) => String(req.ip || req.socket?.remoteAddress || '').replace(/^::ffff:/, '').slice(0, 45);
 const first = (...values) => values.find(has);
 const nowIso = () => new Date().toISOString();
 
@@ -56,6 +58,23 @@ function setSessionCookie(res, token) {
 function clearSessionCookie(res) {
   const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
   res.setHeader('Set-Cookie', `varo_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`);
+}
+function readCustomerKey(req) {
+  const cookie = req.headers.cookie || '';
+  const match = cookie.match(/(?:^|;\s*)varo_customer=([a-f0-9-]{36})(?:;|$)/i);
+  return match ? match[1].toLowerCase() : null;
+}
+function getOrCreateCustomerKey(req, res) {
+  const existing = readCustomerKey(req);
+  if (existing) return existing;
+  const key = crypto.randomUUID().toLowerCase();
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.append('Set-Cookie', `varo_customer=${key}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000${secure}`);
+  return key;
+}
+function clearCustomerCookie(res) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  res.append('Set-Cookie', `varo_customer=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${secure}`);
 }
 function createSession(role, userId = null) {
   const token = crypto.randomBytes(32).toString('hex');
@@ -244,6 +263,18 @@ async function ensureMenuTable() {
   }
 }
 
+async function ensureGuestTrackingColumns() {
+  const columns = [
+    ['bookings', 'customer_key', 'CHAR(36) NULL'], ['bookings', 'customer_ip', 'VARCHAR(45) NULL'],
+    ['orders', 'customer_key', 'CHAR(36) NULL'], ['orders', 'customer_ip', 'VARCHAR(45) NULL'],
+    ['catering', 'customer_key', 'CHAR(36) NULL'], ['catering', 'customer_ip', 'VARCHAR(45) NULL']
+  ];
+  for (const [table, column, definition] of columns) {
+    const [found] = await pool.execute('SELECT COUNT(*) AS total FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', [table, column]);
+    if (Number(found[0].total) === 0) await pool.query(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 async function ensureSupportTables() {
   // These extra tables support the existing contact, review and customer pages.
   await pool.query(`CREATE TABLE IF NOT EXISTS contacts (
@@ -335,11 +366,12 @@ async function createBooking(req, res) {
     const time = first(b.time, b.booking_time, b.bookingTime) || null;
     const guests = safeNumber(first(b.guests, b.guest_id), 1);
     const notes = [first(b.seating), first(b.notes), first(b.message)].filter(Boolean).join(' | ');
-
+    const customerKey = getOrCreateCustomerKey(req, res);
+    const ip = clientIp(req);
     const [result] = await pool.execute(
-      `INSERT INTO bookings (booking_date, booking_time, customer_name, guests, message, phone, status)
-       VALUES (?, ?, ?, ?, ?, ?, 'Pending')`,
-      [date, time, String(name).trim(), guests, notes || null, String(phone).trim()]
+      `INSERT INTO bookings (booking_date, booking_time, customer_name, guests, message, phone, status, customer_key, customer_ip)
+       VALUES (?, ?, ?, ?, ?, ?, 'Pending', ?, ?)`,
+      [date, time, String(name).trim(), guests, notes || null, String(phone).trim(), customerKey, ip]
     );
     const [rows] = await pool.execute('SELECT * FROM bookings WHERE id = ?', [result.insertId]);
     const booking = mapBooking(rows[0]);
@@ -361,10 +393,12 @@ async function createOrder(req, res) {
     }
     const total = safeNumber(first(b.total, b.amount), 0);
     const fullAddress = [address, first(b.area), first(b.orderType)].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' | ');
+    const customerKey = getOrCreateCustomerKey(req, res);
+    const ip = clientIp(req);
     const [result] = await pool.execute(
-      `INSERT INTO orders (address, customer_name, items, phone, status, total)
-       VALUES (?, ?, ?, ?, 'Pending', ?)`,
-      [fullAddress, String(name).trim(), String(items), String(phone).trim(), total]
+      `INSERT INTO orders (address, customer_name, items, phone, status, total, customer_key, customer_ip)
+       VALUES (?, ?, ?, ?, 'Pending', ?, ?, ?)`,
+      [fullAddress, String(name).trim(), String(items), String(phone).trim(), total, customerKey, ip]
     );
     const [rows] = await pool.execute('SELECT * FROM orders WHERE id = ?', [result.insertId]);
     return res.status(201).json({ success: true, message: 'Delivery order submitted successfully!', order: mapOrder(rows[0]) });
@@ -382,10 +416,12 @@ app.post('/api/catering', async (req, res) => {
     const details = [first(b.eventType), first(b.details), first(b.event), first(b.message)].filter(Boolean).join(' | ') || null;
     const eventDate = first(b.eventDate, b.event_date, b.date) || null;
     const guests = safeNumber(first(b.guests, b.guestCount), 0);
+    const customerKey = getOrCreateCustomerKey(req, res);
+    const ip = clientIp(req);
     const [result] = await pool.execute(
-      `INSERT INTO catering (customer_name, phone, details, event_date, guests, status)
-       VALUES (?, ?, ?, ?, ?, 'Pending')`,
-      [String(name).trim(), String(phone).trim(), details, eventDate, guests]
+      `INSERT INTO catering (customer_name, phone, details, event_date, guests, status, customer_key, customer_ip)
+       VALUES (?, ?, ?, ?, ?, 'Pending', ?, ?)`,
+      [String(name).trim(), String(phone).trim(), details, eventDate, guests, customerKey, ip]
     );
     const [rows] = await pool.execute('SELECT * FROM catering WHERE id = ?', [result.insertId]);
     return res.status(201).json({ success: true, message: 'Catering inquiry submitted!', inquiry: mapCatering(rows[0]) });
@@ -478,20 +514,31 @@ app.post('/api/admin/login', (req, res) => {
 });
 app.get('/api/admin/session', requireAdmin, (req, res) => res.json({ success: true, authenticated: true }));
 app.get('/api/customer/session', requireCustomer, (req, res) => res.json({ success: true, authenticated: true, customerId: req.authSession.userId }));
-app.get('/api/customer/profile', requireCustomer, async (req, res) => {
+app.get('/api/customer/profile', async (req, res) => {
   try {
-    const [rows] = await pool.execute(
-      'SELECT id, full_name AS fullName, mobile, created_at AS createdAt FROM customers WHERE id = ? LIMIT 1',
-      [req.authSession.userId]
-    );
-    if (!rows.length) return res.status(404).json({ success: false, message: 'Customer profile not found.' });
-    return res.json({ success: true, customer: rows[0] });
+    const customerKey = getOrCreateCustomerKey(req, res);
+    const [bookings] = await pool.execute('SELECT id, customer_name AS name, booking_date AS date, booking_time AS time, guests, status, created_at AS createdAt FROM bookings WHERE customer_key = ? ORDER BY id DESC', [customerKey]);
+    const [orders] = await pool.execute('SELECT id, customer_name AS name, items, address, total, status, created_at AS createdAt FROM orders WHERE customer_key = ? ORDER BY id DESC', [customerKey]);
+    const [catering] = await pool.execute('SELECT id, customer_name AS name, details, event_date AS eventDate, guests, status, created_at AS createdAt FROM catering WHERE customer_key = ? ORDER BY id DESC', [customerKey]);
+    const all = [...bookings, ...orders, ...catering].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    return res.json({
+      success: true,
+      customer: { id: customerKey.slice(0, 8).toUpperCase(), fullName: all[0]?.name || 'Customer' },
+      requests: {
+        bookings: bookings.map(row => ({ ...row, type: 'Table Booking' })),
+        orders: orders.map(row => ({ ...row, type: 'Food Order' })),
+        catering: catering.map(row => ({ ...row, type: 'Catering Inquiry' }))
+      },
+      totalRequests: all.length
+    });
   } catch (error) { return sendDbError(res, error); }
 });
 app.post('/api/customer/logout', (req, res) => {
   const token = readSessionToken(req);
   if (token) sessions.delete(token);
   clearSessionCookie(res);
+  // Keep the anonymous browser customer ID so returning to the profile
+  // continues to show requests made from this browser.
   return res.json({ success: true, message: 'Logout successful.' });
 });
 
@@ -565,6 +612,7 @@ async function start() {
     await connection.ping();
     connection.release();
     await ensureSupportTables();
+    await ensureGuestTrackingColumns();
     await ensureMenuTable();
     app.listen(PORT, () => console.log(`VaRo RaSa server listening on port ${PORT}; MySQL connected.`));
   } catch (error) {

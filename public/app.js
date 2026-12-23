@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+
   function bindForm(formId, endpoint, statusId) {
     const form = document.getElementById(formId);
     if (!form) return;

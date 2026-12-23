@@ -6,72 +6,114 @@
   <title>Customer Profile | VaRo RaSa</title>
   <link rel="stylesheet" href="./style.css">
   <style>
-    .profile-wrap{min-height:65vh;display:grid;place-items:center;padding:48px 16px;background:#f8f7f4}
-    .profile-card{width:min(100%,560px);background:#fff;border-radius:14px;padding:32px;box-shadow:0 8px 28px rgba(0,0,0,.09)}
-    .profile-card h2{color:#1a1a1a;margin-bottom:8px}
-    .profile-intro{color:#6b7280;margin-bottom:24px}
-    .profile-row{padding:16px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:16px}
-    .profile-row span:first-child{color:#6b7280}
-    .profile-row strong{text-align:right;overflow-wrap:anywhere;color:#222}
-    .profile-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-    .profile-actions a,.profile-actions button{flex:1;min-width:130px}
+    .profile-wrap{min-height:65vh;padding:42px 16px;background:#f8f7f4}
+    .profile-card{width:min(100%,850px);margin:auto;background:#fff;border-radius:14px;padding:30px;box-shadow:0 8px 28px rgba(0,0,0,.09)}
+    .profile-card h2{color:#1a1a1a;margin:0 0 8px}.profile-intro{color:#6b7280;margin-bottom:22px}
+    .profile-meta{display:flex;gap:24px;flex-wrap:wrap;padding:14px 0;border-block:1px solid #eee;margin-bottom:22px}
+    .profile-meta span{color:#6b7280}.profile-meta strong{color:#222;margin-left:6px}
+    .request-heading{margin:26px 0 12px;color:#222}.request-list{display:grid;gap:12px}
+    .request-card{border:1px solid #e7e5e4;border-radius:10px;padding:16px}
+    .request-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .request-top h3{margin:0;color:#222;font-size:1.05rem}.request-type{font-size:.82rem;color:#78716c;margin-top:4px}
+    .request-status{border-radius:20px;padding:5px 11px;font-size:.82rem;font-weight:700;background:#fef3c7;color:#92400e}
+    .request-status.confirmed{background:#dcfce7;color:#166534}.request-status.completed{background:#dbeafe;color:#1e40af}
+    .request-details{color:#57534e;margin:10px 0 0;line-height:1.6}.request-date{font-size:.82rem;color:#78716c;margin-top:8px}
+    .empty-state{padding:24px;text-align:center;border:1px dashed #d6d3d1;border-radius:10px;color:#78716c}
+    .profile-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.profile-actions a,.profile-actions button{flex:1;min-width:130px}
     .profile-logout{border:0;border-radius:5px;padding:12px 20px;background:#9a3412;color:#fff;font:inherit;cursor:pointer}
     #profileStatus{margin-top:16px;color:#9a3412}
-    @media(max-width:480px){.profile-card{padding:22px}.profile-row{flex-direction:column;gap:5px}.profile-row strong{text-align:left}}
+    @media(max-width:480px){.profile-card{padding:20px}.profile-meta{display:grid;gap:8px}}
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-container">
-      <div class="logo"><h1>VaRo RaSa</h1><span>AC Pure Veg • Operated by Swami Caterers</span></div>
-      <nav><ul class="nav-links"><li><a href="/index.html">Home</a></li><li><a href="/menu.html">Menu</a></li></ul></nav>
+  <header class="navbar"><div class="container nav-container">
+    <div class="logo"><h1>VaRo RaSa</h1><span>AC Pure Veg • Operated by Swami Caterers</span></div>
+    <nav><ul class="nav-links"><li><a href="/index.html">Home</a></li><li><a href="/menu.html">Menu</a></li></ul></nav>
+  </div></header>
+  <main class="profile-wrap"><section class="profile-card" aria-labelledby="profileTitle">
+    <h2 id="profileTitle">My Customer Profile</h2>
+    <p class="profile-intro">View your table bookings, food orders, catering inquiries and their latest status.</p>
+    <div class="profile-meta">
+      <div><span>Customer</span><strong id="profileName">Loading...</strong></div>
+      <div><span>Customer ID</span><strong id="profileId">Loading...</strong></div>
+      <div><span>Total Requests</span><strong id="profileCount">0</strong></div>
     </div>
-  </header>
-  <main class="profile-wrap">
-    <section class="profile-card" aria-labelledby="profileTitle">
-      <h2 id="profileTitle">My Customer Profile</h2>
-      <p class="profile-intro">Your registered account details.</p>
-      <div class="profile-row"><span>Full name</span><strong id="profileName">Loading...</strong></div>
-      <div class="profile-row"><span>Mobile number</span><strong id="profileMobile">Loading...</strong></div>
-      <div class="profile-row"><span>Customer ID</span><strong id="profileId">Loading...</strong></div>
-      <div class="profile-row"><span>Registered on</span><strong id="profileCreated">Loading...</strong></div>
-      <div class="profile-actions">
-        <a class="btn btn-primary" href="/index.html">Back to Home</a>
-        <button class="profile-logout" type="button" id="profileLogoutBtn">Logout</button>
-      </div>
-      <p id="profileStatus" role="status" aria-live="polite"></p>
-    </section>
-  </main>
+    <div id="requestsList" aria-live="polite"><div class="empty-state">Loading your requests...</div></div>
+    <div class="profile-actions"><a class="btn btn-primary" href="/index.html">Back to Home</a><button class="profile-logout" type="button" id="profileLogoutBtn">Logout</button></div>
+    <p id="profileStatus" role="status" aria-live="polite"></p>
+  </section></main>
   <script>
     const statusEl = document.getElementById('profileStatus');
+    const requestsEl = document.getElementById('requestsList');
+
+    function addText(parent, tag, value, className) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      el.textContent = value == null || value === '' ? '—' : String(value);
+      parent.appendChild(el);
+      return el;
+    }
+    function renderRequests(data) {
+      requestsEl.replaceChildren();
+      const groups = [['Table Bookings', data.requests.bookings], ['Food Orders', data.requests.orders], ['Catering Inquiries', data.requests.catering]];
+      let found = false;
+      groups.forEach(([heading, rows]) => {
+        if (!rows.length) return;
+        found = true;
+        addText(requestsEl, 'h3', heading, 'request-heading');
+        const list = document.createElement('div'); list.className = 'request-list';
+        rows.forEach(row => {
+          const card = document.createElement('article'); card.className = 'request-card';
+          const top = document.createElement('div'); top.className = 'request-top';
+          const titleWrap = document.createElement('div');
+          addText(titleWrap, 'h3', 'Request #' + row.id);
+          addText(titleWrap, 'div', row.type, 'request-type');
+          top.appendChild(titleWrap);
+          const status = addText(top, 'span', row.status || 'Pending', 'request-status');
+          const normalized = String(row.status || 'pending').toLowerCase();
+          if (normalized === 'confirmed') status.classList.add('confirmed');
+          if (normalized === 'completed') status.classList.add('completed');
+          card.appendChild(top);
+          const details = [];
+          if (row.date) details.push('Date: ' + row.date);
+          if (row.time) details.push('Time: ' + row.time);
+          if (row.guests) details.push('Guests: ' + row.guests);
+          if (row.items) details.push('Items: ' + row.items);
+          if (row.address) details.push('Address: ' + row.address);
+          if (row.details) details.push('Details: ' + row.details);
+          if (row.eventDate) details.push('Event date: ' + row.eventDate);
+          if (row.total) details.push('Total: ₹' + row.total);
+          if (details.length) addText(card, 'p', details.join(' • '), 'request-details');
+          if (row.createdAt) addText(card, 'p', 'Submitted: ' + new Date(row.createdAt).toLocaleString(), 'request-date');
+          list.appendChild(card);
+        });
+        requestsEl.appendChild(list);
+      });
+      if (!found) requestsEl.innerHTML = '<div class="empty-state">No requests found yet. Your future bookings, orders and catering inquiries will appear here.</div>';
+    }
     async function loadProfile() {
       try {
         const response = await fetch('/api/customer/profile', { credentials: 'same-origin' });
         const data = await response.json();
-        if (response.status === 401) { window.location.replace('/index.html'); return; }
         if (!response.ok) throw new Error(data.message || 'Could not load profile.');
-        document.getElementById('profileName').textContent = data.customer.fullName || '—';
-        document.getElementById('profileMobile').textContent = data.customer.mobile || '—';
-        document.getElementById('profileId').textContent = String(data.customer.id);
-        const created = data.customer.createdAt;
-        document.getElementById('profileCreated').textContent = created ? new Date(created).toLocaleDateString() : 'Not available';
+        document.getElementById('profileName').textContent = data.customer.fullName || 'Customer';
+        document.getElementById('profileId').textContent = data.customer.id || '—';
+        document.getElementById('profileCount').textContent = String(data.totalRequests || 0);
+        renderRequests(data);
       } catch (error) {
+        requestsEl.innerHTML = '<div class="empty-state">Could not load your requests.</div>';
         statusEl.textContent = error.message || 'Could not load your profile.';
       }
     }
     document.getElementById('profileLogoutBtn').addEventListener('click', async () => {
-      const button = document.getElementById('profileLogoutBtn');
-      button.disabled = true;
+      const button = document.getElementById('profileLogoutBtn'); button.disabled = true;
       statusEl.textContent = 'Logging out...';
       try {
         const response = await fetch('/api/customer/logout', { method: 'POST', credentials: 'same-origin' });
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || 'Logout failed.');
         window.location.replace('/index.html');
-      } catch (error) {
-        button.disabled = false;
-        statusEl.textContent = error.message || 'Unable to logout.';
-      }
+      } catch (error) { button.disabled = false; statusEl.textContent = error.message || 'Unable to logout.'; }
     });
     loadProfile();
   </script>
