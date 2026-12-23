@@ -532,3 +532,44 @@ nav a:hover, nav a.active { color: var(--primary); }
 .footer { background: #080808; color: #d8d0c4; border-top: 1px solid var(--border); }
 .status-msg.success { color: #86d39a; }
 .status-msg.error { color: #ff8b8b; }
+
+
+/* MOBILE-ONLY SECTION ENTRANCE ANIMATIONS */
+@media (max-width: 768px) {
+  @keyframes contactFadeSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero .container,
+  .contact-grid .info-card,
+  .contact-grid .form-card,
+  .map-section,
+  .footer .container {
+    opacity: 0;
+    animation: contactFadeSlideUp 650ms ease-out forwards;
+  }
+
+  .hero .container { animation-delay: 80ms; }
+  .contact-grid .info-card { animation-delay: 180ms; }
+  .contact-grid .form-card { animation-delay: 320ms; }
+  .map-section { animation-delay: 440ms; }
+  .footer .container { animation-delay: 540ms; }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .hero .container,
+  .contact-grid .info-card,
+  .contact-grid .form-card,
+  .map-section,
+  .footer .container {
+    opacity: 1;
+    animation: none;
+  }
+}
