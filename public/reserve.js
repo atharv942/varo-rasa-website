@@ -35,19 +35,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
     } catch (err) {
-      // Fallback if opened via Live Server (5500) without Node backend running
+      confirmationBox.classList.remove('hidden');
+      confirmationBox.textContent = 'Server connection failed. Your reservation was not saved. Please try again or call the restaurant.';
+      return;
     }
 
-    const fallbackBooking = {
-      id: 'VR-' + Date.now().toString().slice(-6),
-      ...payload
-    };
-    const saved = JSON.parse(localStorage.getItem('varoRasaBookings') || '[]');
-    saved.push(fallbackBooking);
-    localStorage.setItem('varoRasaBookings', JSON.stringify(saved));
-    showSuccess(fallbackBooking);
-    form.reset();
-    dateInput.value = today;
+    confirmationBox.classList.remove('hidden');
+    confirmationBox.textContent = 'Reservation could not be saved. Please check the details and try again.';
   });
 
   function showSuccess(booking) {
