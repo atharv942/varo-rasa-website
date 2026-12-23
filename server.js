@@ -21,6 +21,11 @@ app.use((req, res, next) => {
   next();
 });
 
+app.get('/waiter-order.html', (req, res) => {
+  const session = getSession(req);
+  if (!session || session.role !== 'waiter') return res.redirect('/waiter-login.html');
+  return res.sendFile(path.join(__dirname, 'public', 'waiter-order.html'));
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Keep database credentials in your hosting provider's Environment Variables.
@@ -95,6 +100,12 @@ function requireAdmin(req, res, next) {
   req.authSession = session;
   next();
 }
+function requireWaiter(req, res, next) {
+  const session = getSession(req);
+  if (!session || session.role !== 'waiter') return res.status(401).json({ success: false, message: 'Waiter login required.' });
+  req.authSession = session;
+  next();
+}
 function requireCustomer(req, res, next) {
   const session = getSession(req);
   if (!session || session.role !== 'customer') return res.status(401).json({ success: false, message: 'Customer login required.' });
@@ -102,6 +113,9 @@ function requireCustomer(req, res, next) {
   next();
 }
 
+function parsePriceOptions(priceText) {
+  return String(priceText || '').match(/\\d+(?:\\.\\d{1,2})?/g)?.map(Number).filter(Number.isFinite) || [];
+}
 const safeNumber = (value, fallback = 0) => {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
@@ -123,7 +137,8 @@ function mapBooking(row) {
   };
 }
 function mapOrder(row) {
-  return { ...row, name: row.customer_name, createdAt: row.created_at };
+  const match = String(row.address || '').match(/^Dine-in \\| Table (\\d+)$/);
+  return { ...row, name: row.customer_name, tableNumber: match ? match[1] : null, createdAt: row.created_at };
 }
 function mapCatering(row) {
   return {
@@ -276,6 +291,12 @@ async function ensureGuestTrackingColumns() {
 }
 
 async function ensureSupportTables() {
+  await pool.query(`CREATE TABLE IF NOT EXISTS waiter_order_requests (
+    request_key CHAR(36) NOT NULL PRIMARY KEY,
+    order_id BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_waiter_order_request_order (order_id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
   // These extra tables support the existing contact, review and customer pages.
   await pool.query(`CREATE TABLE IF NOT EXISTS contacts (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -386,6 +407,98 @@ async function createBooking(req, res) {
   } catch (error) { return sendDbError(res, error); }
 }
 app.post(['/api/bookings', '/api/reserve'], createBooking);
+
+// WAITER LOGIN AND DINE-IN ORDER TAKING.
+app.post('/api/waiter/login', (req, res) => {
+  const username = process.env.WAITER_USER;
+  const password = process.env.WAITER_PASSWORD;
+  if (!username || !password) return res.status(503).json({ success: false, message: 'Waiter login is not configured yet. Ask the administrator to set WAITER_USER and WAITER_PASSWORD.' });
+  const body = req.body || {};
+  const suppliedUser = Buffer.from(String(body.username || ''));
+  const expectedUser = Buffer.from(username);
+  const suppliedPassword = Buffer.from(String(body.password || ''));
+  const expectedPassword = Buffer.from(password);
+  const userOk = suppliedUser.length === expectedUser.length && crypto.timingSafeEqual(suppliedUser, expectedUser);
+  const passwordOk = suppliedPassword.length === expectedPassword.length && crypto.timingSafeEqual(suppliedPassword, expectedPassword);
+  if (!userOk || !passwordOk) return res.status(401).json({ success: false, message: 'Invalid waiter username or password.' });
+  setSessionCookie(res, createSession('waiter'));
+  return res.json({ success: true, message: 'Waiter login successful.' });
+});
+app.get('/api/waiter/session', requireWaiter, (req, res) => res.json({ success: true, authenticated: true }));
+app.post('/api/waiter/logout', (req, res) => {
+  const token = readSessionToken(req);
+  if (token) sessions.delete(token);
+  clearSessionCookie(res);
+  return res.json({ success: true, message: 'Logout successful.' });
+});
+app.get('/api/waiter/menu', requireWaiter, async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT id, category, section_name AS section, item_name AS name, price, description FROM menu_items WHERE is_available = 1 ORDER BY category, section_name, id');
+    return res.json(rows);
+  } catch (error) { return sendDbError(res, error); }
+});
+app.post('/api/waiter/orders', requireWaiter, async (req, res) => {
+  const body = req.body || {};
+  const tableNumber = String(body.tableNumber || '').trim();
+  const requestKey = String(body.requestKey || '').trim();
+  if (!/^\\d{1,3}$/.test(tableNumber) || Number(tableNumber) < 1) return res.status(400).json({ success: false, message: 'Please select a valid table number.' });
+  if (!/^[0-9a-f-]{36}$/i.test(requestKey)) return res.status(400).json({ success: false, message: 'Invalid order request. Please try again.' });
+  if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) return res.status(400).json({ success: false, message: 'Please add at least one menu item.' });
+
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+    const [prior] = await connection.execute('SELECT order_id FROM waiter_order_requests WHERE request_key = ? LIMIT 1', [requestKey]);
+    if (prior.length) {
+      await connection.commit();
+      const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ?', [prior[0].order_id]);
+      if (!saved.length) return res.status(409).json({ success: false, message: 'Previous order record could not be found. Please contact the administrator.' });
+      return res.status(200).json({ success: true, duplicate: true, message: 'This order was already saved.', order: mapOrder(saved[0]) });
+    }
+    const normalized = [];
+    let total = 0;
+    for (const entry of body.items) {
+      const id = Number(entry.menuItemId);
+      const quantity = Number(entry.quantity);
+      const unitPrice = Number(entry.unitPrice);
+      const notes = String(entry.specialInstructions || '').trim();
+      if (!Number.isSafeInteger(id) || id < 1 || !Number.isInteger(quantity) || quantity < 1 || quantity > 99 || !Number.isFinite(unitPrice) || unitPrice < 0 || notes.length > 250) {
+        await connection.rollback();
+        return res.status(400).json({ success: false, message: 'One of the selected items has invalid details.' });
+      }
+      const [menuRows] = await connection.execute('SELECT id, item_name, price FROM menu_items WHERE id = ? AND is_available = 1 LIMIT 1', [id]);
+      if (!menuRows.length || !parsePriceOptions(menuRows[0].price).some(price => Math.abs(price - unitPrice) < 0.001)) {
+        await connection.rollback();
+        return res.status(400).json({ success: false, message: 'A selected menu item or price is no longer available. Refresh the menu and try again.' });
+      }
+      total += unitPrice * quantity;
+      normalized.push({ name: menuRows[0].item_name, quantity, unitPrice, specialInstructions: notes });
+    }
+    const address = 'Dine-in | Table ' + tableNumber;
+    const [inserted] = await connection.execute(
+      "INSERT INTO orders (address, customer_name, items, phone, status, total, customer_key, customer_ip) VALUES (?, ?, ?, ?, 'Pending', ?, NULL, ?)",
+      [address, 'Table ' + tableNumber, JSON.stringify(normalized), 'N/A', Number(total.toFixed(2)), clientIp(req)]
+    );
+    await connection.execute('INSERT INTO waiter_order_requests (request_key, order_id) VALUES (?, ?)', [requestKey, inserted.insertId]);
+    await connection.commit();
+    const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ?', [inserted.insertId]);
+    if (!saved.length) return res.status(500).json({ success: false, message: 'Order save could not be confirmed. Please retry using the same order screen.' });
+    return res.status(201).json({ success: true, message: 'Order saved successfully.', order: mapOrder(saved[0]) });
+  } catch (error) {
+    if (connection) { try { await connection.rollback(); } catch (_) {} }
+    if (error.code === 'ER_DUP_ENTRY') {
+      try {
+        const [prior] = await pool.execute('SELECT order_id FROM waiter_order_requests WHERE request_key = ? LIMIT 1', [requestKey]);
+        if (prior.length) {
+          const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ?', [prior[0].order_id]);
+          if (saved.length) return res.status(200).json({ success: true, duplicate: true, message: 'This order was already saved.', order: mapOrder(saved[0]) });
+        }
+      } catch (lookupError) { return sendDbError(res, lookupError); }
+    }
+    return sendDbError(res, error);
+  } finally { if (connection) connection.release(); }
+});
 
 // DELIVERY ORDERS: supports /api/orders and the older /api/delivery-order form.
 async function createOrder(req, res) {
@@ -558,7 +671,11 @@ app.get('/api/bookings', requireAdmin, async (req, res) => {
   catch (error) { return sendDbError(res, error); }
 });
 app.get('/api/orders', requireAdmin, async (req, res) => {
-  try { const [rows] = await pool.query('SELECT * FROM orders ORDER BY id DESC'); return res.json(rows.map(mapOrder)); }
+  try { const [rows] = await pool.query("SELECT * FROM orders WHERE address NOT LIKE 'Dine-in | Table %' ORDER BY id DESC"); return res.json(rows.map(mapOrder)); }
+  catch (error) { return sendDbError(res, error); }
+});
+app.get('/api/waiter-orders', requireAdmin, async (req, res) => {
+  try { const [rows] = await pool.query("SELECT * FROM orders WHERE address LIKE 'Dine-in | Table %' ORDER BY id DESC"); return res.json(rows.map(mapOrder)); }
   catch (error) { return sendDbError(res, error); }
 });
 app.get('/api/catering', requireAdmin, async (req, res) => {
@@ -572,8 +689,9 @@ app.get('/api/contacts', requireAdmin, async (req, res) => {
 
 app.put('/api/:type/:id', requireAdmin, async (req, res) => {
   try {
-    const allowed = { bookings: 'bookings', orders: 'orders', catering: 'catering', contacts: 'contacts' };
+    const allowed = { bookings: 'bookings', orders: 'orders', 'waiter-orders': 'orders', catering: 'catering', contacts: 'contacts' };
     const table = allowed[req.params.type];
+    const waiterOnly = req.params.type === 'waiter-orders';
     if (!table) return res.status(404).json({ success: false, message: 'Invalid record type.' });
     const status = first(req.body.status);
     if (!['Pending', 'Confirmed', 'Completed'].includes(status)) {
@@ -582,9 +700,13 @@ app.put('/api/:type/:id', requireAdmin, async (req, res) => {
     if (!/^\d+$/.test(String(req.params.id))) {
       return res.status(400).json({ success: false, message: 'Invalid record ID.' });
     }
-    const [result] = await pool.execute(`UPDATE ${table} SET status = ? WHERE id = ?`, [status, req.params.id]);
+    const [result] = waiterOnly
+      ? await pool.execute("UPDATE orders SET status = ? WHERE id = ? AND address LIKE 'Dine-in | Table %'", [status, req.params.id])
+      : await pool.execute(`UPDATE ${table} SET status = ? WHERE id = ?`, [status, req.params.id]);
     if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Record not found.' });
-    const [rows] = await pool.execute(`SELECT * FROM ${table} WHERE id = ?`, [req.params.id]);
+    const [rows] = waiterOnly
+      ? await pool.execute("SELECT * FROM orders WHERE id = ? AND address LIKE 'Dine-in | Table %'", [req.params.id])
+      : await pool.execute(`SELECT * FROM ${table} WHERE id = ?`, [req.params.id]);
     const record = table === 'bookings' ? mapBooking(rows[0]) : table === 'orders' ? mapOrder(rows[0]) : table === 'catering' ? mapCatering(rows[0]) : rows[0];
     return res.json({ success: true, record });
   } catch (error) { return sendDbError(res, error); }
@@ -598,7 +720,9 @@ app.delete('/api/:type/:id', requireAdmin, async (req, res) => {
     if (!/^\d+$/.test(String(req.params.id))) {
       return res.status(400).json({ success: false, message: 'Invalid record ID.' });
     }
-    const [result] = await pool.execute(`DELETE FROM ${table} WHERE id = ?`, [req.params.id]);
+    const [result] = waiterOnly
+      ? await pool.execute("DELETE FROM orders WHERE id = ? AND address LIKE 'Dine-in | Table %'", [req.params.id])
+      : await pool.execute(`DELETE FROM ${table} WHERE id = ?`, [req.params.id]);
     if (!result.affectedRows) return res.status(404).json({ success: false, message: 'Record not found.' });
     return res.json({ success: true, message: 'Record deleted.' });
   } catch (error) { return sendDbError(res, error); }
