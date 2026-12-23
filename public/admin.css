@@ -535,3 +535,88 @@ footer p {
   .menu-form-actions { flex-direction: column; align-items: stretch; }
   .menu-form-actions .btn { width: 100%; }
 }
+
+
+/* DASHBOARD OVERVIEW */
+.dashboard-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 20px;
+}
+.overview-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 3px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  color: var(--text-dark);
+  transition: var(--transition);
+}
+.overview-card:hover {
+  transform: translateY(-2px);
+  border-color: #f2c078;
+  box-shadow: var(--shadow-md);
+}
+.overview-icon {
+  grid-row: span 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #fff7e8;
+  font-size: 1.35rem;
+}
+.overview-label {
+  color: var(--text-muted);
+  font-size: .82rem;
+  font-weight: 600;
+}
+.overview-card strong {
+  color: var(--secondary);
+  font-size: 1.65rem;
+  line-height: 1.2;
+}
+.overview-card small {
+  color: var(--text-muted);
+  font-size: .72rem;
+}
+.dashboard-guide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: baseline;
+  padding: 13px 16px;
+  margin: 0 0 24px;
+  background: #fff8eb;
+  border: 1px solid #f5dfb9;
+  border-radius: 9px;
+  color: var(--text-muted);
+  font-size: .88rem;
+}
+.dashboard-guide strong { color: var(--primary-dark); }
+.card-hint {
+  margin: -7px 0 15px;
+  color: var(--text-muted);
+  font-size: .86rem;
+}
+.dashboard-card { scroll-margin-top: 110px; }
+#manageMenu { scroll-margin-top: 110px; }
+@media (max-width: 900px) {
+  .dashboard-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .dashboard-overview { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .overview-card { padding: 12px 10px; column-gap: 8px; }
+  .overview-icon { width: 34px; height: 34px; font-size: 1.05rem; }
+  .overview-label { font-size: .72rem; }
+  .overview-card strong { font-size: 1.35rem; }
+  .overview-card small { font-size: .65rem; }
+  .dashboard-guide { font-size: .8rem; }
+}
