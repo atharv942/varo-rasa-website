@@ -592,7 +592,7 @@ app.put('/api/:type/:id', requireAdmin, async (req, res) => {
 
 app.delete('/api/:type/:id', requireAdmin, async (req, res) => {
   try {
-    const allowed = { bookings: 'bookings', orders: 'orders', catering: 'catering' };
+    const allowed = { bookings: 'bookings', orders: 'orders', catering: 'catering', contacts: 'contacts' };
     const table = allowed[req.params.type];
     if (!table) return res.status(404).json({ success: false, message: 'Invalid record type.' });
     if (!/^\d+$/.test(String(req.params.id))) {
