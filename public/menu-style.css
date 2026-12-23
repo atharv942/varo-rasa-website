@@ -502,3 +502,36 @@ font-size: 0.78rem;
 @media (max-width: 480px) {
   .home-btn { top: 0.7rem; right: 0.7rem; padding: 0.5rem 0.9rem; font-size: 0.9rem; }
 }
+
+
+/* MOBILE MENU: SHOW TWO DISHES SIDE BY SIDE; KEEP DESKTOP LAYOUT UNCHANGED */
+@media (max-width: 768px) {
+  .menu-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    row-gap: 10px;
+  }
+
+  .menu-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 6px;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  .menu-list li span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .menu-list li .dots {
+    display: none;
+  }
+
+  .menu-list li .price {
+    white-space: nowrap;
+  }
+}
