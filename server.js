@@ -61,7 +61,7 @@ function clearSessionCookie(res) {
 }
 function readCustomerKey(req) {
   const cookie = req.headers.cookie || '';
-  const match = cookie.match(/(?:^|;\\s*)varo_customer=([a-f0-9-]{36})(?:;|$)/i);
+  const match = cookie.match(/(?:^|;\s*)varo_customer=([a-f0-9-]{36})(?:;|$)/i);
   return match ? match[1].toLowerCase() : null;
 }
 function getOrCreateCustomerKey(req, res) {
