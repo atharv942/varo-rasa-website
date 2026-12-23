@@ -27,6 +27,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  function getCustomerKey() {
+    const storageKey = 'varoCustomerKey';
+    let key = localStorage.getItem(storageKey);
+    if (!/^[a-f0-9-]{36}$/i.test(key || '')) {
+      key = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+            const r = Math.random() * 16 | 0;
+            return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+          });
+      localStorage.setItem(storageKey, key);
+    }
+    return key.toLowerCase();
+  }
+
   function bindForm(formId, endpoint, statusId) {
     const form = document.getElementById(formId);
     if (!form) return;
@@ -34,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       const formData = new FormData(form);
       const payload = Object.fromEntries(formData.entries());
+      if (['/api/bookings', '/api/orders', '/api/catering'].includes(endpoint)) payload.customerKey = getCustomerKey();
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
