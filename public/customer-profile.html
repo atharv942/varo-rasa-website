@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <script>
+    // Jump to the profile section only on mobile; keep desktop at the top.
+    if (window.location.hash === "#my-customer-profile" &&
+        !window.matchMedia("(max-width: 768px)").matches) {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  </script>
   <title>Customer Profile | VaRo RaSa</title>
   <link rel="stylesheet" href="./style.css">
   <style>
