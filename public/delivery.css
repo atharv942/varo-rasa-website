@@ -608,3 +608,53 @@ nav a:hover, nav a.active { color: var(--primary); }
   .quick-actions { gap: 7px; margin-top: 12px; }
   .quick-actions .btn { width: 100%; }
 }
+
+
+/* COMPACT DELIVERY REQUEST FORM ON MOBILE */
+@media (max-width: 600px) {
+  .form-card {
+    padding: 16px 14px;
+  }
+  .form-card h3 {
+    margin-bottom: 5px;
+  }
+  .form-card .subtitle {
+    margin-bottom: 12px;
+  }
+  .form-card .form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .form-card .form-group {
+    margin-bottom: 10px;
+  }
+  .form-card .form-group label {
+    font-size: .8rem;
+    margin-bottom: 4px;
+  }
+  .form-card .form-group input,
+  .form-card .form-group select,
+  .form-card .form-group textarea {
+    padding: 8px 9px;
+    font-size: 16px;
+  }
+  .form-card .form-group textarea {
+    min-height: 58px;
+  }
+  .form-card .btn {
+    min-height: 36px;
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 360px) {
+  .form-card {
+    padding: 13px 11px;
+  }
+  .form-card .form-row {
+    gap: 8px;
+  }
+  .form-card .form-group input,
+  .form-card .form-group select {
+    padding: 7px 6px;
+  }
+}
