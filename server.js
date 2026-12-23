@@ -99,7 +99,7 @@ function mapBooking(row) {
     name: row.customer_name,
     date: row.booking_date,
     time: row.booking_time,
-    guests: row.guests ?? row.guest_id,
+    guests: row.guests,
     createdAt: row.created_at
   };
 }
@@ -337,7 +337,7 @@ async function createBooking(req, res) {
     const notes = [first(b.seating), first(b.notes), first(b.message)].filter(Boolean).join(' | ');
 
     const [result] = await pool.execute(
-      `INSERT INTO bookings (booking_date, booking_time, customer_name, guest_id, message, phone, status)
+      `INSERT INTO bookings (booking_date, booking_time, customer_name, guests, message, phone, status)
        VALUES (?, ?, ?, ?, ?, ?, 'Pending')`,
       [date, time, String(name).trim(), guests, notes || null, String(phone).trim()]
     );
