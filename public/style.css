@@ -173,7 +173,7 @@ h1, h2, h3, h4 {
 
 .hero {
     background: url('/interior3.png') center/cover no-repeat, var(--dark);
-    min-height: 55vh;
+    min-height: 45vh;
     display: flex;
     align-items: center;
 }
@@ -181,7 +181,7 @@ h1, h2, h3, h4 {
 .hero-overlay {
     background: rgba(17,17,17,0.72);
     width: 100%;
-    min-height: 55vh;
+    min-height: 45vh;
     display: flex;
     align-items: center;
 }
@@ -576,7 +576,7 @@ input, select, textarea {
 
     .hero,
     .hero-overlay {
-        min-height: 55vh;
+        min-height: 45vh;
     }
 
     .hero-content {
