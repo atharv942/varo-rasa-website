@@ -61,10 +61,10 @@
     <section class="dashboard-card" id="salesSection" hidden>
       <h3>Sales Table</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0">
-        <div class="overview-card"><span class="overview-label">Today Sales</span><strong id="salesToday">₹0.00</strong></div>
-        <div class="overview-card"><span class="overview-label">Week Sales</span><strong id="salesWeek">₹0.00</strong></div>
-        <div class="overview-card"><span class="overview-label">Monthly Sales</span><strong id="salesMonth">₹0.00</strong></div>
-        <div class="overview-card"><span class="overview-label">Total Sales</span><strong id="salesTotal">₹0.00</strong></div>
+        <button type="button" class="overview-card" onclick="applySalesPreset('today')"><span class="overview-label">Today Sales</span><strong id="salesToday">₹0.00</strong><small>Show today's orders</small></button>
+        <button type="button" class="overview-card" onclick="applySalesPreset('week')"><span class="overview-label">Week Sales</span><strong id="salesWeek">₹0.00</strong><small>Show this week's orders</small></button>
+        <button type="button" class="overview-card" onclick="applySalesPreset('month')"><span class="overview-label">Monthly Sales</span><strong id="salesMonth">₹0.00</strong><small>Show this month's orders</small></button>
+        <button type="button" class="overview-card" onclick="applySalesPreset('total')"><span class="overview-label">Total Sales</span><strong id="salesTotal">₹0.00</strong><small>Show all orders</small></button>
       </div>
       <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:18px 0">
         <label>From Date<input type="date" id="salesFromDate"></label>
@@ -540,7 +540,7 @@
       const from = document.getElementById('salesFromDate').value;
       const to = document.getElementById('salesToDate').value;
       const filtered = window.adminSalesFilteredOrders || valid;
-      document.getElementById('salesRangeTotal').textContent = (from || to ? 'Selected Period: ' : 'All Orders: ') + salesMoney(sum(filtered));
+      document.getElementById('salesRangeTotal').textContent = (window.adminSalesRangeLabel || (from || to ? 'Selected Period: ' : 'All Orders: ')) + salesMoney(sum(filtered));
       const tbody = document.querySelector('#salesTable tbody');
       tbody.innerHTML = filtered.slice().sort((a,b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at)).map(order => {
         let items = [];
@@ -553,7 +553,38 @@
       document.getElementById('salesMessage').textContent = filtered.length ? filtered.length + ' order(s) shown.' : 'No sales found for this date range.';
     }
 
+    function applySalesPreset(period) {
+      const now = new Date();
+      const today = salesDateKey(now);
+      let from = '';
+      let to = today;
+      if (period === 'today') {
+        from = today;
+        window.adminSalesRangeLabel = 'Today Sales: ';
+      } else if (period === 'week') {
+        const monday = new Date(now);
+        monday.setHours(0,0,0,0);
+        monday.setDate(monday.getDate() - ((monday.getDay()+6)%7));
+        from = salesDateKey(monday);
+        window.adminSalesRangeLabel = 'Week Sales: ';
+      } else if (period === 'month') {
+        from = today.slice(0,7) + '-01';
+        window.adminSalesRangeLabel = 'Monthly Sales: ';
+      } else {
+        window.adminSalesRangeLabel = 'Total Sales: ';
+      }
+      document.getElementById('salesFromDate').value = from;
+      document.getElementById('salesToDate').value = period === 'total' ? '' : to;
+      const orders = (window.adminSalesOrders || []).filter(order => salesDateKey(order.createdAt || order.created_at));
+      window.adminSalesFilteredOrders = period === 'total' ? orders : orders.filter(order => {
+        const key = salesDateKey(order.createdAt || order.created_at);
+        return key >= from && key <= to;
+      });
+      renderSalesDashboard();
+    }
+
     function applySalesDateRange() {
+      window.adminSalesRangeLabel = 'Selected Period: ';
       const from = document.getElementById('salesFromDate').value;
       const to = document.getElementById('salesToDate').value;
       if (from && to && from > to) {
@@ -569,6 +600,7 @@
     }
 
     function resetSalesDateRange() {
+      window.adminSalesRangeLabel = 'All Orders: ';
       document.getElementById('salesFromDate').value = '';
       document.getElementById('salesToDate').value = '';
       window.adminSalesFilteredOrders = (window.adminSalesOrders || []).filter(order => salesDateKey(order.createdAt || order.created_at));
