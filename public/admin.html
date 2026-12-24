@@ -140,6 +140,20 @@
           <tbody></tbody>
         </table>
       </div>
+      <div id="waiterOrderEditor" hidden style="margin-top:22px;padding:16px;border:1px solid #d8c7ad;border-radius:12px;background:#fffaf2">
+        <h3 id="waiterOrderEditorTitle">Edit Waiter Order</h3>
+        <div id="waiterOrderEditItems"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
+          <select id="waiterAddMenuItem" style="min-width:220px;flex:1;padding:11px;border:1px solid #cbb99f;border-radius:8px"><option value="">Choose new menu item</option></select>
+          <button class="btn btn-secondary" type="button" onclick="addAdminWaiterItem()">+ Add New Item</button>
+        </div>
+        <p id="waiterOrderEditTotal" style="font-weight:800;font-size:18px;margin:14px 0">Total: ₹0.00</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" type="button" id="saveAdminWaiterOrder" onclick="saveAdminWaiterOrder()">Save Changes</button>
+          <button class="btn btn-secondary" type="button" onclick="closeAdminWaiterEditor()">Cancel</button>
+        </div>
+        <p id="waiterOrderEditMessage" role="status" aria-live="polite"></p>
+      </div>
     </section>
 
     <!-- Contact Inquiries Section -->
@@ -238,6 +252,105 @@
 
     // Every dine-in order gets a ready-to-open bill as soon as the admin list loads.
     window.adminWaiterBills = new Map();
+    window.adminWaiterRows = [];
+    window.adminWaiterEditItems = [];
+    window.adminWaiterMenu = [];
+    window.adminWaiterEditingId = null;
+
+    function renderAdminWaiterEditor() {
+      const host = document.getElementById('waiterOrderEditItems');
+      host.innerHTML = window.adminWaiterEditItems.map((item, index) => `
+        <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eadfce;flex-wrap:wrap">
+          <div style="min-width:130px;flex:1"><strong>${escapeHtml(item.name)}</strong><small style="display:block;color:#6c6257">₹${Number(item.unitPrice).toFixed(2)} each</small></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button type="button" class="btn btn-secondary" onclick="changeAdminWaiterQty(${index},-1)" aria-label="Decrease quantity">−</button>
+            <strong>${Number(item.quantity)}</strong>
+            <button type="button" class="btn btn-secondary" onclick="changeAdminWaiterQty(${index},1)" aria-label="Increase quantity">+</button>
+          </div>
+          <strong>₹${(Number(item.quantity)*Number(item.unitPrice)).toFixed(2)}</strong>
+        </div>`).join('');
+      const total = window.adminWaiterEditItems.reduce((sum,item)=>sum+Number(item.quantity)*Number(item.unitPrice),0);
+      document.getElementById('waiterOrderEditTotal').textContent = 'Total: ₹' + total.toFixed(2);
+    }
+
+    function changeAdminWaiterQty(index, delta) {
+      const item = window.adminWaiterEditItems[index];
+      if (!item) return;
+      item.quantity = Math.max(1, Math.min(99, Number(item.quantity) + delta));
+      renderAdminWaiterEditor();
+    }
+
+    async function editAdminWaiterOrder(id) {
+      const order = window.adminWaiterRows.find(row => Number(row.id) === Number(id));
+      if (!order) return;
+      if (!['pending','confirmed'].includes(String(order.status || 'Pending').trim().toLowerCase())) {
+        alert('Only Pending or Confirmed orders can be edited.');
+        return;
+      }
+      let oldItems = [];
+      try { oldItems = Array.isArray(order.items) ? order.items : JSON.parse(order.items || '[]'); } catch (_) {}
+      if (!Array.isArray(oldItems)) oldItems = [];
+      window.adminWaiterEditingId = Number(id);
+      window.adminWaiterEditItems = oldItems.map(item => ({
+        name: String(item.name || item.item_name || 'Item'),
+        quantity: Math.max(1, Number(item.quantity) || 1),
+        unitPrice: Math.max(0, Number(item.unitPrice ?? item.price ?? 0)),
+        specialInstructions: String(item.specialInstructions || '')
+      }));
+      const menuRes = await fetch('/api/admin/menu', { credentials: 'same-origin' });
+      if (!menuRes.ok) { alert('Menu could not be loaded. Please refresh.'); return; }
+      window.adminWaiterMenu = await menuRes.json();
+      const select = document.getElementById('waiterAddMenuItem');
+      select.innerHTML = '<option value="">Choose new menu item</option>' + window.adminWaiterMenu.filter(item => Number(item.is_available) !== 0).map(item => '<option value="' + Number(item.id) + '">' + escapeHtml(item.item_name || item.name) + ' · ₹' + escapeHtml(item.price) + '</option>').join('');
+      document.getElementById('waiterOrderEditorTitle').textContent = 'Edit Order #' + id + ' · Table ' + escapeHtml(order.tableNumber || '');
+      document.getElementById('waiterOrderEditor').hidden = false;
+      document.getElementById('waiterOrderEditMessage').textContent = 'Change existing quantities with + / − or add new menu items. Existing items start at their saved quantities.';
+      renderAdminWaiterEditor();
+      document.getElementById('waiterOrderEditor').scrollIntoView({behavior:'smooth',block:'center'});
+    }
+
+    function addAdminWaiterItem() {
+      const select = document.getElementById('waiterAddMenuItem');
+      const menu = window.adminWaiterMenu.find(item => Number(item.id) === Number(select.value));
+      if (!menu) { alert('Please choose a menu item first.'); return; }
+      const prices = String(menu.price || '').match(/\d+(?:\.\d{1,2})?/g)?.map(Number).filter(Number.isFinite) || [];
+      if (!prices.length) { alert('This menu item has no valid price.'); return; }
+      const existing = window.adminWaiterEditItems.find(item => item.name.toLowerCase() === String(menu.item_name || menu.name).toLowerCase() && Math.abs(item.unitPrice-prices[0])<0.001);
+      if (existing) existing.quantity = Math.min(99, existing.quantity + 1);
+      else window.adminWaiterEditItems.push({name:String(menu.item_name || menu.name),quantity:1,unitPrice:prices[0],specialInstructions:''});
+      select.value = '';
+      renderAdminWaiterEditor();
+    }
+
+    function closeAdminWaiterEditor() {
+      window.adminWaiterEditingId = null;
+      window.adminWaiterEditItems = [];
+      document.getElementById('waiterOrderEditor').hidden = true;
+    }
+
+    async function saveAdminWaiterOrder() {
+      const id = window.adminWaiterEditingId;
+      if (!id || !window.adminWaiterEditItems.length) return alert('Order must contain at least one item.');
+      const button = document.getElementById('saveAdminWaiterOrder');
+      const message = document.getElementById('waiterOrderEditMessage');
+      button.disabled = true;
+      message.textContent = 'Saving order changes…';
+      try {
+        const res = await fetch('/api/admin/waiter-orders/' + id, {
+          method: 'PUT', credentials: 'same-origin',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({items:window.adminWaiterEditItems})
+        });
+        const data = await res.json().catch(()=>({}));
+        if (res.status === 401) { location.replace('/admin-login.html'); return; }
+        if (!res.ok || !data.success) throw new Error(data.message || 'Order could not be updated.');
+        closeAdminWaiterEditor();
+        await loadAdmin();
+        alert('Order #' + id + ' updated successfully.');
+      } catch (error) {
+        message.textContent = error.message || 'Unable to save changes.';
+      } finally { button.disabled = false; }
+    }
 
     function buildWaiterBill(order) {
       let items = [];
@@ -325,6 +438,7 @@
           const tbody = document.querySelector('#' + tableId + ' tbody');
           if (t === 'waiter-orders') {
             window.adminWaiterBills.clear();
+            window.adminWaiterRows = rows;
             tbody.innerHTML = rows.map(r => {
               const id = Number(r.id);
               if (!Number.isSafeInteger(id) || id < 1) return '';
@@ -338,6 +452,7 @@
                 <td><select class="status-select" onchange="updateStatus('waiter-orders', ${id}, this.value)">${options}</select></td>
                 <td><strong class="order-source" title="${r.customer_key ? 'Order from Table' : 'Waiter booking'}">${r.customer_key ? 'T' : 'W'}</strong></td>
                 <td class="order-actions">
+                  ${['pending','confirmed'].includes(String(r.status || 'Pending').toLowerCase()) ? '<button class="btn btn-secondary" type="button" onclick="editAdminWaiterOrder(' + id + ')">Edit Order</button>' : ''}
                   <button class="btn btn-secondary" type="button" onclick="openWaiterBill(${id})">Bill</button>
                   <button class="btn btn-primary" type="button" onclick="openWaiterBill(${id}, true)">Print</button>
                   <button class="btn-danger" type="button" onclick="deleteRow('waiter-orders', ${id})">Delete</button>
