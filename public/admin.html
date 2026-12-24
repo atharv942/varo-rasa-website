@@ -73,6 +73,9 @@
         <button class="btn btn-secondary" type="button" onclick="resetSalesDateRange()">Reset</button>
         <strong id="salesRangeTotal">Selected Period: ₹0.00</strong>
       </div>
+      <div style="display:flex;justify-content:flex-end;margin:12px 0">
+        <button class="btn btn-primary" type="button" onclick="downloadSalesCSV()">Download Selected Sales CSV</button>
+      </div>
       <div class="table-wrap">
         <table id="salesTable">
           <thead><tr><th>Order ID</th><th>Date &amp; Time</th><th>Order Type</th><th>Table / Address</th><th>Items</th><th>Amount</th><th>Status</th></tr></thead>
@@ -597,6 +600,47 @@
         return (!from || key >= from) && (!to || key <= to);
       });
       renderSalesDashboard();
+    }
+
+    function downloadSalesCSV() {
+      const rows = window.adminSalesFilteredOrders || [];
+      if (!rows.length) {
+        alert('No orders available for the selected sales period.');
+        return;
+      }
+      const headers = ['Order ID','Date & Time','Order Type','Table / Address','Items','Amount','Status'];
+      const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+      const lines = [headers.map(quote).join(',')];
+      rows.forEach(order => {
+        let items = [];
+        try { items = Array.isArray(order.items) ? order.items : JSON.parse(order.items || '[]'); } catch (_) {}
+        const itemText = Array.isArray(items) ? items.map(item => (item.name || item.item_name || 'Item') + ' x ' + Number(item.quantity || 1)).join('; ') : String(order.items || '');
+        const dineIn = /^Dine-in\\s*\\|\\s*Table/i.test(String(order.address || ''));
+        const type = order.salesOrderType || (dineIn ? 'Dine-in' : 'Delivery / Takeaway');
+        const location = order.tableNumber ? 'Table ' + order.tableNumber : (order.address || '');
+        lines.push([
+          order.id,
+          order.createdAt || order.created_at || '',
+          type,
+          location,
+          itemText,
+          Number(order.total || 0).toFixed(2),
+          order.status || ''
+        ].map(quote).join(','));
+      });
+      const csv = '\\uFEFF' + lines.join(String.fromCharCode(10));
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const from = document.getElementById('salesFromDate').value;
+      const to = document.getElementById('salesToDate').value;
+      const period = from || to ? (from || 'all') + '-to-' + (to || 'all') : 'all-sales';
+      link.download = 'varo-rasa-sales-' + period + '.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
     }
 
     function resetSalesDateRange() {
