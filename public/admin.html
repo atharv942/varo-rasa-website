@@ -275,7 +275,7 @@
       billWindow.document.open();
       billWindow.document.write(html);
       billWindow.document.close();
-      if (printNow) billWindow.addEventListener('load', () => setTimeout(() => billWindow.print(), 350), { once: true });
+      if (printNow) setTimeout(() => { if (!billWindow.closed) billWindow.print(); }, 500);
     }
 
     async function loadAdmin() {
