@@ -159,6 +159,7 @@
           const normalized = String(row.status || 'pending').toLowerCase();
           if (normalized === 'confirmed') status.classList.add('confirmed');
           if (normalized === 'completed') status.classList.add('completed');
+          if (normalized === 'cancelled' || normalized === 'canceled') status.classList.add('cancelled');
           card.appendChild(top);
           const details = [];
           if (row.date) details.push('Date: ' + row.date);
@@ -170,8 +171,15 @@
           if (row.message) details.push('Message: ' + row.message);
           if (row.phone) details.push('Phone: ' + row.phone);
           if (row.eventDate) details.push('Event date: ' + row.eventDate);
-          if (row.total) details.push('Total: ₹' + row.total);
           if (details.length) addText(card, 'p', details.join(' • '), 'request-details');
+          if (row.type === 'Food Order') {
+            const total = Number(row.total || 0);
+            const totalLine = document.createElement('div');
+            totalLine.className = 'order-total';
+            addText(totalLine, 'span', 'Total Amount');
+            addText(totalLine, 'strong', '₹' + total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+            card.appendChild(totalLine);
+          }
           if (row.createdAt) addText(card, 'p', 'Submitted: ' + new Date(row.createdAt).toLocaleString(), 'request-date');
           list.appendChild(card);
         });
