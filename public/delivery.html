@@ -311,6 +311,16 @@
         const rows = await response.json();
         if (!Array.isArray(rows)) throw new Error('Menu response format is invalid');
         deliveryMenu.items = rows;
+        // Keep already-selected items in sync with the latest admin menu prices.
+        deliveryCart.forEach((selected, id) => {
+          const latest = rows.find(row => Number(row.id) === Number(id));
+          if (latest) {
+            selected.name = latest.name;
+            selected.unitPrice = parseDeliveryPrice(latest.price);
+          } else {
+            deliveryCart.delete(id);
+          }
+        });
         renderDeliveryCategories(); renderDeliveryMenu(); renderDeliveryCart();
         if (!rows.length) target.innerHTML = '<div class="delivery-menu-empty">Menu is currently unavailable.</div>';
       } catch (error) {
@@ -324,7 +334,11 @@
       deliveryMenuToggle.setAttribute('aria-expanded', String(open));
       if (open) document.getElementById('deliveryMenuSearch').focus();
     }
-    deliveryMenuToggle.addEventListener('click', () => setDeliveryMenuOpen(deliveryMenuPanel.hidden));
+    deliveryMenuToggle.addEventListener('click', async () => {
+      const shouldOpen = deliveryMenuPanel.hidden;
+      setDeliveryMenuOpen(shouldOpen);
+      if (shouldOpen) await loadDeliveryMenu();
+    });
     document.getElementById('deliveryMenuClose').addEventListener('click', () => setDeliveryMenuOpen(false));
     document.getElementById('deliveryMenuSearch').addEventListener('input', renderDeliveryMenu);
     loadDeliveryMenu();
