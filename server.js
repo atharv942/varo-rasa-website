@@ -847,10 +847,12 @@ app.put('/api/admin/waiter-orders/:id', requireAdmin, async (req, res) => {
       const quantity = Number(entry.quantity);
       const unitPrice = Number(entry.unitPrice);
       const notes = String(entry.specialInstructions || '').trim();
-      if (!name || name.length > 180 || !Number.isInteger(quantity) || quantity < 1 || quantity > 99 || !Number.isFinite(unitPrice) || unitPrice < 0 || notes.length > 250) return res.status(400).json({success:false,message:'One of the order items has invalid details.'});
+      if (!name || name.length > 180 || !Number.isInteger(quantity) || quantity < 0 || quantity > 99 || !Number.isFinite(unitPrice) || unitPrice < 0 || notes.length > 250) return res.status(400).json({success:false,message:'One of the order items has invalid details.'});
+      if (quantity === 0) continue;
       total += quantity * unitPrice;
       normalized.push({name,quantity,unitPrice,specialInstructions:notes});
     }
+    if (!normalized.length) return res.status(400).json({success:false,message:'Order must contain at least one item with quantity above 0.'});
     await pool.execute('UPDATE orders SET items = ?, total = ? WHERE id = ?', [JSON.stringify(normalized), Number(total.toFixed(2)), id]);
     const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ? LIMIT 1', [id]);
     return res.json({success:true,message:'Dine-in order updated successfully.',order:mapOrder(saved[0])});
