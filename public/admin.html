@@ -19,6 +19,15 @@
       <nav>
         <a href="./index.html" data-page="home">Home</a>
         <a href="./menu.html" data-page="menu">Menu</a>
+        <div class="admin-notification-wrap">
+          <button type="button" id="notificationBell" class="notification-bell" aria-label="Open notifications" aria-expanded="false" onclick="toggleAdminNotifications()">
+            🔔 Notifications <span id="notificationCount" class="notification-count" hidden>0</span>
+          </button>
+          <div id="notificationPanel" class="notification-panel" hidden>
+            <div class="notification-panel-head"><strong>Notifications</strong><button type="button" onclick="markAllNotificationsRead()">Mark all read</button></div>
+            <div id="notificationList" class="notification-list"><p class="notification-empty">Loading notifications...</p></div>
+          </div>
+        </div>
         <button type="button" class="btn-logout" onclick="adminLogout()">Logout</button>
       </nav>
     </div>
@@ -919,7 +928,71 @@
       a.click();
       URL.revokeObjectURL(url);
     }
-    document.addEventListener('DOMContentLoaded', loadAdmin);
+    function toggleAdminNotifications() {
+      const panel = document.getElementById('notificationPanel');
+      const bell = document.getElementById('notificationBell');
+      const open = panel.hidden;
+      panel.hidden = !open;
+      bell.setAttribute('aria-expanded', String(open));
+      if (open) loadAdminNotifications();
+    }
+
+    async function loadAdminNotifications() {
+      const list = document.getElementById('notificationList');
+      if (!list) return;
+      try {
+        const res = await fetch('/api/admin/notifications', { credentials: 'same-origin' });
+        if (res.status === 401) { location.replace('/admin-login.html'); return; }
+        if (!res.ok) throw new Error('Could not load notifications.');
+        const data = await res.json();
+        const rows = data.notifications || [];
+        const count = document.getElementById('notificationCount');
+        count.textContent = data.unreadCount || 0;
+        count.hidden = !(data.unreadCount > 0);
+        if (!rows.length) {
+          list.innerHTML = '<p class="notification-empty">No notifications yet.</p>';
+          return;
+        }
+        list.innerHTML = rows.map(item => {
+          const id = Number(item.id);
+          const when = item.createdAt ? new Date(item.createdAt).toLocaleString('en-IN') : '';
+          return '<article class="notification-item ' + (item.isRead ? 'is-read' : 'is-unread') + '">' +
+            '<div class="notification-item-title">' + escapeHtml(item.title) + '</div>' +
+            '<p>' + escapeHtml(item.details || '') + '</p>' +
+            '<small>' + escapeHtml(when) + '</small>' +
+            '<div class="notification-item-actions">' +
+            (!item.isRead ? '<button type="button" onclick="markNotificationRead(' + id + ')">Mark read</button>' : '<span>Read</span>') +
+            (item.whatsappUrl ? '<a href="' + escapeHtml(item.whatsappUrl) + '" target="_blank" rel="noopener">Open WhatsApp</a>' : '<span class="notification-no-wa">WhatsApp number setup pending</span>') +
+            '</div></article>';
+        }).join('');
+      } catch (error) {
+        list.innerHTML = '<p class="notification-empty">Unable to load notifications. Refresh the dashboard.</p>';
+      }
+    }
+
+    async function markNotificationRead(id) {
+      const res = await fetch('/api/admin/notifications/' + id + '/read', { method: 'PUT', credentials: 'same-origin' });
+      if (res.ok) loadAdminNotifications();
+    }
+
+    async function markAllNotificationsRead() {
+      const res = await fetch('/api/admin/notifications/read-all', { method: 'PUT', credentials: 'same-origin' });
+      if (res.ok) loadAdminNotifications();
+    }
+
+    document.addEventListener('click', event => {
+      const wrap = document.querySelector('.admin-notification-wrap');
+      if (wrap && !wrap.contains(event.target)) {
+        document.getElementById('notificationPanel').hidden = true;
+        document.getElementById('notificationBell').setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAdmin();
+      loadAdminNotifications();
+      window.setInterval(loadAdminNotifications, 20000);
+    });
   </script>
   <script src="/app.js"></script>
 </body>
