@@ -497,7 +497,17 @@
 
     function salesDateKey(value) {
       if (!value) return '';
-      const date = new Date(value);
+      let date;
+      if (value instanceof Date) {
+        date = value;
+      } else {
+        const raw = String(value).trim();
+        const sqlDate = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{2}):(\\d{2})(?::(\\d{2}))?)?$/);
+        // MySQL DATETIME values have no timezone; interpret them as restaurant local time.
+        date = sqlDate
+          ? new Date(Number(sqlDate[1]), Number(sqlDate[2])-1, Number(sqlDate[3]), Number(sqlDate[4] || 0), Number(sqlDate[5] || 0), Number(sqlDate[6] || 0))
+          : new Date(raw);
+      }
       if (Number.isNaN(date.getTime())) return '';
       return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
     }
