@@ -43,6 +43,7 @@
       <button type="button" class="overview-card" onclick="showDashboardSection('contactsSection')"><span class="overview-icon">✉️</span><span class="overview-label">Contact Inquiry</span><strong id="contactsCount">—</strong><small>View customer messages</small></button>
       <button type="button" class="overview-card" onclick="showDashboardSection('ordersSection')"><span class="overview-icon">🛵</span><span class="overview-label">Delivery</span><strong id="ordersCount">—</strong><small>Track customer orders</small></button>
       <button type="button" class="overview-card" onclick="showDashboardSection('waiterOrdersSection')"><span class="overview-icon">🍽️</span><span class="overview-label">Waiter Orders</span><strong id="waiterOrdersCount">—</strong><small>Manage dine-in orders</small></button>
+      <button type="button" class="overview-card" onclick="showDashboardSection('salesSection')"><span class="overview-icon">📊</span><span class="overview-label">Sales</span><strong id="salesOverviewTotal">₹0</strong><small>View restaurant sales</small></button>
       <button type="button" class="overview-card" onclick="showDashboardSection('cateringSection')"><span class="overview-icon">🎉</span><span class="overview-label">Catering</span><strong id="cateringCount">—</strong><small>Manage event requests</small></button>
       <button type="button" class="overview-card" onclick="showDashboardSection('manageMenu')"><span class="overview-icon">🍽️</span><span class="overview-label">Menu</span><strong id="menuCount">—</strong><small>Manage dishes and prices</small></button>
     </section>
@@ -55,6 +56,31 @@
       <strong>Quick guide</strong>
       <span>Choose a section below to manage restaurant activity. Use Export to download booking or catering records.</span>
     </div>
+
+    <!-- Sales Dashboard -->
+    <section class="dashboard-card" id="salesSection" hidden>
+      <h3>Sales Table</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0">
+        <div class="overview-card"><span class="overview-label">Today Sales</span><strong id="salesToday">₹0.00</strong></div>
+        <div class="overview-card"><span class="overview-label">Week Sales</span><strong id="salesWeek">₹0.00</strong></div>
+        <div class="overview-card"><span class="overview-label">Monthly Sales</span><strong id="salesMonth">₹0.00</strong></div>
+        <div class="overview-card"><span class="overview-label">Total Sales</span><strong id="salesTotal">₹0.00</strong></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:18px 0">
+        <label>From Date<input type="date" id="salesFromDate"></label>
+        <label>To Date<input type="date" id="salesToDate"></label>
+        <button class="btn btn-primary" type="button" onclick="applySalesDateRange()">Show Sales</button>
+        <button class="btn btn-secondary" type="button" onclick="resetSalesDateRange()">Reset</button>
+        <strong id="salesRangeTotal">Selected Period: ₹0.00</strong>
+      </div>
+      <div class="table-wrap">
+        <table id="salesTable">
+          <thead><tr><th>Order ID</th><th>Date &amp; Time</th><th>Order Type</th><th>Table / Address</th><th>Items</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="salesMessage" role="status" aria-live="polite"></p>
+    </section>
 
     <!-- Manage Menu -->
     <section class="dashboard-card" id="manageMenu" hidden>
