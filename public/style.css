@@ -179,23 +179,27 @@ h1, h2, h3, h4 {
 }
 
 .hero-overlay {
-    background: rgba(17,17,17,0.72);
+    background: rgba(17,17,17,0.78);
     width: 100%;
     min-height: 45vh;
     display: flex;
     align-items: center;
 }
 
-.hero-content {
-    color: var(--white);
+ .hero-content {
+    color: #fff;
     max-width: 700px;
+    transform: translate(-10px, -8px);
 }
+
 
 .badge {
     display: inline-block;
-    background: rgba(197,157,95,0.2);
+    background: rgba(10,10,10,0.72);
     border: 1px solid var(--primary);
-    color: var(--primary);
+    color: #ffd995;
+    font-weight: 700;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9);
     padding: 5px 14px;
     border-radius: 20px;
     font-size: 0.85rem;
@@ -206,12 +210,15 @@ h1, h2, h3, h4 {
     font-size: 3rem;
     margin-bottom: 15px;
     line-height: 1.2;
+    color: #fff;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.95);
 }
 
 .hero-content p {
     font-size: 1.1rem;
-    color: #e0e0e0;
+    color: #fff;
     margin-bottom: 25px;
+    text-shadow: 0 2px 7px rgba(0,0,0,0.95);
 }
 
 .hero-buttons {
