@@ -953,3 +953,10 @@ footer p {
 
 /* Waiter order detail text in the separate admin section */
 .order-note { display: block; margin-top: 3px; color: #778195; font-size: .76rem; }
+
+
+/* Readable item list in Delivery Orders and Waiter Orders */
+.admin-order-items { min-width: 170px; display: grid; gap: 6px; }
+.admin-order-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 5px 7px; border-radius: 6px; background: #fff8ec; line-height: 1.4; }
+.admin-order-item > span { min-width: 0; }
+.admin-order-price { color: #9a5b12; white-space: nowrap; }
