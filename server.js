@@ -506,6 +506,75 @@ app.post('/api/waiter/orders', requireWaiter, async (req, res) => {
   } finally { if (connection) connection.release(); }
 });
 
+// CUSTOMER TABLE ORDERS: public dine-in ordering linked to the customer's profile.
+app.get('/api/table-orders/recent', async (req, res) => {
+  try {
+    const customerKey = readCustomerKey(req);
+    if (!customerKey) return res.json([]);
+    const [rows] = await pool.execute("SELECT * FROM orders WHERE customer_key = ? AND address LIKE 'Dine-in | Table %' AND LOWER(TRIM(COALESCE(status, 'Pending'))) <> 'completed' ORDER BY id DESC LIMIT 8", [customerKey]);
+    return res.json(rows.map(mapOrder));
+  } catch (error) { return sendDbError(res, error); }
+});
+app.post('/api/table-orders', async (req, res) => {
+  const body = req.body || {};
+  const tableNumber = String(body.tableNumber || '').trim();
+  const requestKey = String(body.requestKey || '').trim();
+  if (!/^\\d{1,3}$/.test(tableNumber) || Number(tableNumber) < 1) return res.status(400).json({ success: false, message: 'Please enter a valid table number.' });
+  if (!/^[0-9a-f-]{36}$/i.test(requestKey)) return res.status(400).json({ success: false, message: 'Invalid order request. Please try again.' });
+  if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) return res.status(400).json({ success: false, message: 'Please add at least one menu item.' });
+  let connection;
+  try {
+    const customerKey = getOrCreateCustomerKey(req, res);
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+    const [prior] = await connection.execute('SELECT order_id FROM waiter_order_requests WHERE request_key = ? LIMIT 1', [requestKey]);
+    if (prior.length) {
+      await connection.commit();
+      const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ?', [prior[0].order_id]);
+      if (!saved.length) return res.status(409).json({ success: false, message: 'Previous order could not be found. Please retry.' });
+      return res.status(200).json({ success: true, duplicate: true, message: 'This order was already saved.', order: mapOrder(saved[0]) });
+    }
+    const normalized = [];
+    let total = 0;
+    for (const entry of body.items) {
+      const id = Number(entry.menuItemId), quantity = Number(entry.quantity), unitPrice = Number(entry.unitPrice);
+      const notes = String(entry.specialInstructions || '').trim();
+      if (!Number.isSafeInteger(id) || id < 1 || !Number.isInteger(quantity) || quantity < 1 || quantity > 99 || !Number.isFinite(unitPrice) || unitPrice < 0 || notes.length > 250) {
+        await connection.rollback();
+        return res.status(400).json({ success: false, message: 'One of the selected items has invalid details.' });
+      }
+      const [menuRows] = await connection.execute('SELECT id, item_name, price FROM menu_items WHERE id = ? AND is_available = 1 LIMIT 1', [id]);
+      if (!menuRows.length || !parsePriceOptions(menuRows[0].price).some(price => Math.abs(price - unitPrice) < 0.001)) {
+        await connection.rollback();
+        return res.status(400).json({ success: false, message: 'A selected menu item or price is no longer available. Refresh the menu and try again.' });
+      }
+      total += unitPrice * quantity;
+      normalized.push({ menuItemId:id, name:menuRows[0].item_name, quantity, unitPrice, specialInstructions:notes });
+    }
+    const address = 'Dine-in | Table ' + tableNumber;
+    const [inserted] = await connection.execute(
+      "INSERT INTO orders (address, customer_name, items, phone, status, total, customer_key, customer_ip) VALUES (?, ?, ?, ?, 'Pending', ?, ?, ?)",
+      [address, 'Table ' + tableNumber, JSON.stringify(normalized), 'N/A', Number(total.toFixed(2)), customerKey, clientIp(req)]
+    );
+    await connection.execute('INSERT INTO waiter_order_requests (request_key, order_id) VALUES (?, ?)', [requestKey, inserted.insertId]);
+    await connection.commit();
+    const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ?', [inserted.insertId]);
+    return res.status(201).json({ success: true, message: 'Table order submitted successfully.', order: mapOrder(saved[0]) });
+  } catch (error) {
+    if (connection) { try { await connection.rollback(); } catch (_) {} }
+    if (error.code === 'ER_DUP_ENTRY') {
+      try {
+        const [prior] = await pool.execute('SELECT order_id FROM waiter_order_requests WHERE request_key = ? LIMIT 1', [requestKey]);
+        if (prior.length) {
+          const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ?', [prior[0].order_id]);
+          if (saved.length) return res.status(200).json({ success: true, duplicate: true, message: 'This order was already saved.', order: mapOrder(saved[0]) });
+        }
+      } catch (lookupError) { return sendDbError(res, lookupError); }
+    }
+    return sendDbError(res, error);
+  } finally { if (connection) connection.release(); }
+});
+
 // DELIVERY ORDERS: supports /api/orders and the older /api/delivery-order form.
 async function createOrder(req, res) {
   try {
