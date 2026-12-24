@@ -34,7 +34,9 @@
 
       <div class="export-actions">
         <button class="btn btn-primary" onclick="exportCSV('catering')">Export Catering CSV</button>
-        <button class="btn btn-secondary" onclick="exportCSV('bookings')">Export Bookings CSV</button>
+        <button class="btn btn-secondary" onclick="exportPDF('catering')">Export Catering PDF</button>
+        <button class="btn btn-primary" onclick="exportCSV('bookings')">Export Bookings CSV</button>
+        <button class="btn btn-secondary" onclick="exportPDF('bookings')">Export Bookings PDF</button>
       </div>
     </div>
 
@@ -75,6 +77,7 @@
       </div>
       <div style="display:flex;justify-content:flex-end;margin:12px 0">
         <button class="btn btn-primary" type="button" onclick="downloadSalesCSV()">Download Selected Sales CSV</button>
+        <button class="btn btn-secondary" type="button" onclick="downloadSalesPDF()">Download Selected Sales PDF</button>
       </div>
       <div class="table-wrap">
         <table id="salesTable">
@@ -238,7 +241,41 @@
   </footer>
 
   <!-- Admin Dashboard Script -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
   <script>
+    function createAdminPDF(title, headers, rows, filename) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('PDF library could not load. Please check your internet connection and try again.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text('VaRo RaSa Family Restaurant', 14, 15);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      doc.text(title, 14, 22);
+      doc.setFontSize(8);
+      doc.text('Generated: ' + new Date().toLocaleString('en-IN'), 14, 28);
+      doc.autoTable({
+        startY: 33,
+        head: [headers.map(String)],
+        body: rows.map(row => row.map(value => String(value ?? ''))),
+        theme: 'grid',
+        styles: { font: 'helvetica', fontSize: 7, cellPadding: 2, overflow: 'linebreak' },
+        headStyles: { fillColor: [55, 45, 35], textColor: 255 },
+        margin: { left: 14, right: 14 },
+        didDrawPage: data => {
+          const page = doc.internal.getNumberOfPages();
+          doc.setFontSize(8);
+          doc.text('Page ' + page, doc.internal.pageSize.getWidth() - 22, doc.internal.pageSize.getHeight() - 7);
+        }
+      });
+      doc.save(filename);
+    }
+
     function showDashboardSection(sectionId) {
       const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'waiterOrdersSection', 'salesSection', 'cateringSection', 'contactsSection'];
       document.getElementById('dashboardOverview').hidden = true;
@@ -643,6 +680,28 @@
       URL.revokeObjectURL(url);
     }
 
+    function downloadSalesPDF() {
+      const orders = window.adminSalesFilteredOrders || [];
+      if (!orders.length) {
+        alert('No orders available for the selected sales period.');
+        return;
+      }
+      const headers = ['Order ID','Date & Time','Order Type','Table / Address','Items','Amount','Status'];
+      const rows = orders.map(order => {
+        let items = [];
+        try { items = Array.isArray(order.items) ? order.items : JSON.parse(order.items || '[]'); } catch (_) {}
+        const itemText = Array.isArray(items) ? items.map(item => (item.name || item.item_name || 'Item') + ' x ' + Number(item.quantity || 1)).join('; ') : String(order.items || '');
+        const dineIn = /^Dine-in\\s*\\|\\s*Table/i.test(String(order.address || ''));
+        const type = order.salesOrderType || (dineIn ? 'Dine-in' : 'Delivery / Takeaway');
+        const location = order.tableNumber ? 'Table ' + order.tableNumber : (order.address || '');
+        return [order.id, order.createdAt || order.created_at || '', type, location, itemText, salesMoney(order.total), order.status || ''];
+      });
+      const from = document.getElementById('salesFromDate').value;
+      const to = document.getElementById('salesToDate').value;
+      const period = from || to ? (from || 'all') + '-to-' + (to || 'all') : 'all-sales';
+      createAdminPDF('Sales Report (' + period + ')', headers, rows, 'varo-rasa-sales-' + period + '.pdf');
+    }
+
     function resetSalesDateRange() {
       window.adminSalesRangeLabel = 'All Orders: ';
       document.getElementById('salesFromDate').value = '';
@@ -823,6 +882,20 @@
         return;
       }
       loadAdmin();
+    }
+
+    async function exportPDF(type) {
+      const res = await fetch('/api/' + type, { credentials: 'same-origin' });
+      if (!res.ok) {
+        const result = await res.json().catch(() => ({}));
+        return alert(result.message || 'Could not export data.');
+      }
+      const rows = await res.json();
+      if (!rows.length) return alert('No data to export');
+      const keys = Object.keys(rows[0]);
+      const values = rows.map(row => keys.map(key => row[key] == null ? '' : (typeof row[key] === 'object' ? JSON.stringify(row[key]) : row[key])));
+      const title = type === 'catering' ? 'Catering Inquiries Report' : 'Table Bookings Report';
+      createAdminPDF(title, keys, values, 'varo-rasa-' + type + '.pdf');
     }
 
     async function exportCSV(type) {
