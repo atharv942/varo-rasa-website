@@ -579,6 +579,9 @@
           if (res.status === 401) { location.replace('/admin-login.html'); return; }
           if (!res.ok) throw new Error('Could not load ' + t + ' data.');
           const rows = await res.json();
+          if (t === 'orders' || t === 'waiter-orders') {
+            window.adminSalesOrders.push(...rows.map(row => ({...row, salesOrderType: t === 'waiter-orders' ? 'Dine-in' : 'Delivery / Takeaway'})));
+          }
           const countId = t === 'waiter-orders' ? 'waiterOrdersCount' : t + 'Count';
           const count = document.getElementById(countId);
           if (count) count.textContent = rows.length;
@@ -633,6 +636,8 @@
             </tr>`;
           }).join('');
         }
+        window.adminSalesFilteredOrders = window.adminSalesOrders.filter(order => salesDateKey(order.createdAt || order.created_at));
+        renderSalesDashboard();
       } catch (error) {
         alert(error.message || 'Unable to load admin data. Please refresh.');
       }
