@@ -143,9 +143,11 @@
       <div id="waiterOrderEditor" hidden style="margin-top:22px;padding:16px;border:1px solid #d8c7ad;border-radius:12px;background:#fffaf2">
         <h3 id="waiterOrderEditorTitle">Edit Waiter Order</h3>
         <div id="waiterOrderEditItems"></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
-          <select id="waiterAddMenuItem" style="min-width:220px;flex:1;padding:11px;border:1px solid #cbb99f;border-radius:8px"><option value="">Choose new menu item</option></select>
-          <button class="btn btn-secondary" type="button" onclick="addAdminWaiterItem()">+ Add New Item</button>
+        <div class="admin-menu-picker" style="margin-top:20px;padding:14px;border:1px solid #eadfce;border-radius:12px;background:#fff">
+          <h4 style="margin:0 0 10px;color:#49351f">＋ Add New Menu Items</h4>
+          <input id="waiterMenuSearch" type="search" placeholder="Search dish, category or section..." autocomplete="off" style="width:100%;height:43px;padding:0 13px;border:1px solid #d8cbb8;border-radius:9px;font-size:14px;box-sizing:border-box">
+          <div id="waiterMenuCategories" style="display:flex;gap:8px;overflow-x:auto;padding:11px 0;white-space:nowrap"></div>
+          <div id="waiterMenuGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"></div>
         </div>
         <p id="waiterOrderEditTotal" style="font-weight:800;font-size:18px;margin:14px 0">Total: ₹0.00</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -300,8 +302,11 @@
       const menuRes = await fetch('/api/admin/menu', { credentials: 'same-origin' });
       if (!menuRes.ok) { alert('Menu could not be loaded. Please refresh.'); return; }
       window.adminWaiterMenu = await menuRes.json();
-      const select = document.getElementById('waiterAddMenuItem');
-      select.innerHTML = '<option value="">Choose new menu item</option>' + window.adminWaiterMenu.filter(item => Number(item.is_available) !== 0).map(item => '<option value="' + Number(item.id) + '">' + escapeHtml(item.item_name || item.name) + ' · ₹' + escapeHtml(item.price) + '</option>').join('');
+      adminWaiterMenuCategory = '';
+      const menuSearch = document.getElementById('waiterMenuSearch');
+      menuSearch.value = '';
+      menuSearch.oninput = renderAdminWaiterMenu;
+      renderAdminWaiterMenu();
       document.getElementById('waiterOrderEditorTitle').textContent = 'Edit Order #' + id + ' · Table ' + escapeHtml(order.tableNumber || '');
       document.getElementById('waiterOrderEditor').hidden = false;
       document.getElementById('waiterOrderEditMessage').textContent = 'Change existing quantities with + / − or add new menu items. Existing items start at their saved quantities.';
@@ -309,17 +314,62 @@
       document.getElementById('waiterOrderEditor').scrollIntoView({behavior:'smooth',block:'center'});
     }
 
-    function addAdminWaiterItem() {
-      const select = document.getElementById('waiterAddMenuItem');
-      const menu = window.adminWaiterMenu.find(item => Number(item.id) === Number(select.value));
-      if (!menu) { alert('Please choose a menu item first.'); return; }
-      const prices = String(menu.price || '').match(/\d+(?:\.\d{1,2})?/g)?.map(Number).filter(Number.isFinite) || [];
+    let adminWaiterMenuCategory = '';
+
+    function adminMenuPrices(value) {
+      return (String(value || '').match(/\\d+(?:\\.\\d{1,2})?/g) || []).map(Number).filter(Number.isFinite);
+    }
+
+    function renderAdminWaiterMenu() {
+      const search = document.getElementById('waiterMenuSearch');
+      const query = (search ? search.value : '').trim().toLowerCase();
+      const categoriesHost = document.getElementById('waiterMenuCategories');
+      const grid = document.getElementById('waiterMenuGrid');
+      const categories = [...new Set(window.adminWaiterMenu.map(item => String(item.category || '').trim()).filter(Boolean))].sort();
+      const allCategories = ['', ...categories];
+      categoriesHost.innerHTML = allCategories.map(category => {
+        const active = category === adminWaiterMenuCategory;
+        return '<button type="button" data-admin-menu-category="' + escapeHtml(category) + '" style="border:1px solid ' + (active ? '#49351f' : '#dfd2bf') + ';background:' + (active ? '#49351f' : '#fff') + ';color:' + (active ? '#fff' : '#49351f') + ';padding:8px 13px;border-radius:20px;font-weight:700;white-space:nowrap">' + escapeHtml(category ? category.replace(/-/g,' ') : 'All Items') + '</button>';
+      }).join('');
+      categoriesHost.querySelectorAll('[data-admin-menu-category]').forEach(button => button.addEventListener('click', () => {
+        adminWaiterMenuCategory = button.dataset.adminMenuCategory;
+        renderAdminWaiterMenu();
+      }));
+      const rows = window.adminWaiterMenu.filter(item => {
+        const name = String(item.item_name || item.name || '');
+        const matchesCategory = !adminWaiterMenuCategory || String(item.category || '') === adminWaiterMenuCategory;
+        const matchesSearch = !query || [name,item.category,item.section,item.description].join(' ').toLowerCase().includes(query);
+        return Number(item.is_available) !== 0 && matchesCategory && matchesSearch;
+      });
+      if (!rows.length) {
+        grid.innerHTML = '<div style="padding:18px;text-align:center;color:#84796b;border:1px dashed #d8cbb8;border-radius:9px">No menu items found.</div>';
+        return;
+      }
+      grid.innerHTML = rows.map(item => {
+        const name = item.item_name || item.name || 'Menu Item';
+        const prices = adminMenuPrices(item.price);
+        const priceText = prices.length > 1 ? prices.map(price => '₹' + price.toFixed(2)).join(' / ') : '₹' + Number(prices[0] || 0).toFixed(2);
+        return '<article style="border:1px solid #eadfce;border-radius:10px;padding:11px;background:#fffdf9;min-width:0">' +
+          '<small style="display:block;color:#98713d;font-weight:800;text-transform:uppercase;font-size:10px">' + escapeHtml(item.section || item.category || 'Menu') + '</small>' +
+          '<strong style="display:block;margin:5px 0;color:#49351f">' + escapeHtml(name) + '</strong>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px"><span style="font-weight:800;font-size:13px">' + priceText + '</span>' +
+          '<button class="btn btn-secondary" type="button" data-admin-add-menu="' + Number(item.id) + '" style="padding:7px 12px">＋ Add</button></div></article>';
+      }).join('');
+      grid.querySelectorAll('[data-admin-add-menu]').forEach(button => button.addEventListener('click', () => addAdminWaiterItem(Number(button.dataset.adminAddMenu))));
+    }
+
+    function addAdminWaiterItem(menuId) {
+      const menu = window.adminWaiterMenu.find(item => Number(item.id) === Number(menuId));
+      if (!menu) return;
+      const prices = adminMenuPrices(menu.price);
       if (!prices.length) { alert('This menu item has no valid price.'); return; }
-      const existing = window.adminWaiterEditItems.find(item => item.name.toLowerCase() === String(menu.item_name || menu.name).toLowerCase() && Math.abs(item.unitPrice-prices[0])<0.001);
+      const name = String(menu.item_name || menu.name);
+      const existing = window.adminWaiterEditItems.find(item => item.name.toLowerCase() === name.toLowerCase() && Math.abs(item.unitPrice-prices[0])<0.001);
       if (existing) existing.quantity = Math.min(99, existing.quantity + 1);
-      else window.adminWaiterEditItems.push({name:String(menu.item_name || menu.name),quantity:1,unitPrice:prices[0],specialInstructions:''});
-      select.value = '';
+      else window.adminWaiterEditItems.push({name,quantity:1,unitPrice:prices[0],specialInstructions:''});
       renderAdminWaiterEditor();
+      const message = document.getElementById('waiterOrderEditMessage');
+      message.textContent = name + ' added to this order.';
     }
 
     function closeAdminWaiterEditor() {
