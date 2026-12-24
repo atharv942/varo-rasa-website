@@ -150,6 +150,30 @@ function mapCatering(row) {
   };
 }
 
+function formatOrderItems(items) {
+  let parsed = items;
+  if (typeof parsed === 'string') {
+    try { parsed = JSON.parse(parsed); } catch (_) { return String(items || ''); }
+  }
+  if (!Array.isArray(parsed)) return String(items || '');
+  return parsed.map(item => {
+    if (typeof item === 'string') return '• ' + item;
+    const name = String(item.name || item.item_name || 'Menu item');
+    const quantity = Number(item.quantity || 1);
+    const notes = String(item.specialInstructions || '').trim();
+    return '• ' + name + ' × ' + quantity + (notes ? ' (Note: ' + notes + ')' : '');
+  }).join('\\n');
+}
+
+function formatNotificationDetails(details) {
+  const text = String(details || '').replace(/&#91;/g, '[').replace(/&#93;/g, ']')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  return text.replace(/Items:\\s*(\\[[\\s\\S]*?\\])(?=\\n|$)/i, (match, json) => {
+    try { return 'Items:\\n' + formatOrderItems(JSON.parse(json)); }
+    catch (_) { return 'Items: ' + json; }
+  });
+}
+
 async function createAdminNotification(type, title, details, referenceId = null) {
   try {
     await pool.execute(
@@ -817,15 +841,17 @@ app.get('/api/admin/notifications', requireAdmin, async (req, res) => {
     const [rows] = await pool.query('SELECT id, type, title, details, reference_id AS referenceId, is_read AS isRead, created_at AS createdAt FROM admin_notifications ORDER BY id DESC LIMIT 75');
     const ownerNumber = String(process.env.OWNER_WHATSAPP_NUMBER || '').replace(/\D/g, '');
     const notifications = rows.map(row => {
+      const cleanDetails = formatNotificationDetails(row.details);
       const message = [
         'VaRo RaSa - ' + row.title,
-        row.details || '',
+        cleanDetails,
         'Time: ' + row.createdAt,
         row.referenceId ? 'Reference: #' + row.referenceId : ''
-      ].filter(Boolean).join('\n');
+      ].filter(Boolean).join('\\n');
       return {
         ...row,
-        whatsappUrl: /^\d{10,15}$/.test(ownerNumber)
+        details: cleanDetails,
+        whatsappUrl: /^\\d{10,15}$/.test(ownerNumber)
           ? 'https://wa.me/' + ownerNumber + '?text=' + encodeURIComponent(message)
           : null
       };
