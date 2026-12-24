@@ -513,7 +513,7 @@ app.put('/api/waiter/orders/:id', requireWaiter, async (req, res) => {
   const body = req.body || {};
   const tableNumber = String(body.tableNumber || '').trim();
   if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ success: false, message: 'Invalid order ID.' });
-  if (!/^\\d{1,3}$/.test(tableNumber) || Number(tableNumber) < 1) return res.status(400).json({ success: false, message: 'Please select a valid table number.' });
+  if (!/^\d{1,3}$/.test(tableNumber) || Number(tableNumber) < 1) return res.status(400).json({ success: false, message: 'Please select a valid table number.' });
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) return res.status(400).json({ success: false, message: 'Please add at least one menu item.' });
   try {
     const [existing] = await pool.execute("SELECT id, status FROM orders WHERE id = ? AND address LIKE 'Dine-in | Table %' LIMIT 1", [id]);
