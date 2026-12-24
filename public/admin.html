@@ -236,6 +236,48 @@
       } catch (_) { return escapeHtml(value); }
     }
 
+    // Every dine-in order gets a ready-to-open bill as soon as the admin list loads.
+    window.adminWaiterBills = new Map();
+
+    function buildWaiterBill(order) {
+      let items = [];
+      try {
+        const parsed = Array.isArray(order.items) ? order.items : JSON.parse(order.items || '[]');
+        if (Array.isArray(parsed)) items = parsed;
+      } catch (_) {}
+      const lines = items.map(item => {
+        const name = escapeHtml(item.name || item.item_name || 'Item');
+        const qty = Math.max(1, Number(item.quantity) || 1);
+        const rate = Number(item.unitPrice ?? item.price ?? 0) || 0;
+        const note = item.specialInstructions ? `<div class="note">Note: ${escapeHtml(item.specialInstructions)}</div>` : '';
+        return `<tr><td>${name}${note}<small>${qty} × ₹${rate.toFixed(2)}</small></td><td class="amount">₹${(qty * rate).toFixed(2)}</td></tr>`;
+      }).join('');
+      const total = Number(order.total) || items.reduce((sum, item) => sum + (Number(item.quantity || 1) * Number(item.unitPrice ?? item.price ?? 0)), 0);
+      const table = order.tableNumber || String(order.address || '').match(/Table (\d+)/)?.[1] || '';
+      const source = order.customer_key ? 'T - Order from Table' : 'W - Waiter';
+      const created = order.createdAt ? new Date(order.createdAt).toLocaleString('en-IN') : new Date().toLocaleString('en-IN');
+      return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bill #${escapeHtml(order.id)}</title><style>
+        *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#171717;margin:0;padding:18px;background:#f3f3f3}.bill{background:#fff;width:100%;max-width:80mm;margin:0 auto;padding:16px;border:1px solid #ddd}.center{text-align:center}.brand{font-size:19px;font-weight:800;margin:0}.sub{font-size:11px;margin:4px 0}.rule{border:0;border-top:1px dashed #777;margin:12px 0}.meta{font-size:12px;line-height:1.65}.items{width:100%;border-collapse:collapse;font-size:12px}.items td{padding:7px 0;vertical-align:top;border-bottom:1px dotted #bbb}.items small,.note{display:block;font-size:10px;color:#555;margin-top:3px}.amount{text-align:right;white-space:nowrap;font-weight:700}.total{display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin-top:10px}.thanks{font-size:11px;margin-top:16px}.actions{display:flex;gap:8px;justify-content:center;margin:16px auto;max-width:80mm}.actions button{padding:10px 16px;border:0;border-radius:6px;background:#704b20;color:#fff;font-weight:700}@media print{body{padding:0;background:#fff}.bill{max-width:100%;border:0;padding:0}.actions{display:none}@page{margin:4mm}}
+      </style></head><body><main class="bill">
+        <div class="center"><h1 class="brand">VaRo RaSa</h1><div class="sub">Family Restaurant</div><div class="sub">Operated by Swami Caterers</div><div class="sub">Metgutad, Mahabaleshwar, Maharashtra</div><div class="sub">Phone: 8459145996</div></div>
+        <hr class="rule"><div class="center"><strong>ORDER BILL</strong></div>
+        <div class="meta">Bill No: #${escapeHtml(order.id)}<br>Table: ${escapeHtml(table)}<br>Order Type: ${source}<br>Date: ${escapeHtml(created)}<br>Status: ${escapeHtml(order.status || 'Pending')}</div>
+        <hr class="rule"><table class="items"><tbody>${lines || '<tr><td>No items found</td><td></td></tr>'}</tbody></table>
+        <div class="total"><span>Total</span><span>₹${total.toFixed(2)}</span></div><hr class="rule"><div class="center thanks">Thank you! Visit again.</div>
+      </main><div class="actions"><button onclick="window.print()">Print Bill</button><button onclick="window.close()">Close</button></div></body></html>`;
+    }
+
+    function openWaiterBill(id, printNow = false) {
+      const html = window.adminWaiterBills.get(Number(id));
+      if (!html) return alert('Bill is not available. Please refresh the dashboard.');
+      const billWindow = window.open('', '_blank');
+      if (!billWindow) return alert('Please allow pop-ups to view or print the bill.');
+      billWindow.document.open();
+      billWindow.document.write(html);
+      billWindow.document.close();
+      if (printNow) billWindow.addEventListener('load', () => setTimeout(() => billWindow.print(), 350), { once: true });
+    }
+
     async function loadAdmin() {
       try {
         const sessionRes = await fetch('/api/admin/session', { credentials: 'same-origin' });
@@ -256,9 +298,11 @@
           const tableId = t === 'waiter-orders' ? 'waiterOrdersTable' : t + 'Table';
           const tbody = document.querySelector('#' + tableId + ' tbody');
           if (t === 'waiter-orders') {
+            window.adminWaiterBills.clear();
             tbody.innerHTML = rows.map(r => {
               const id = Number(r.id);
               if (!Number.isSafeInteger(id) || id < 1) return '';
+              window.adminWaiterBills.set(id, buildWaiterBill(r));
               const statuses = ['Pending', 'Confirmed', 'Completed'];
               const options = statuses.map(s => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('');
               return `<tr>
@@ -267,7 +311,11 @@
                 <td><strong>₹${escapeHtml(r.total)}</strong></td>
                 <td><select class="status-select" onchange="updateStatus('waiter-orders', ${id}, this.value)">${options}</select></td>
                 <td><strong class="order-source" title="${r.customer_key ? 'Order from Table' : 'Waiter booking'}">${r.customer_key ? 'T' : 'W'}</strong></td>
-                <td><button class="btn-danger" onclick="deleteRow('waiter-orders', ${id})">Delete</button></td>
+                <td class="order-actions">
+                  <button class="btn btn-secondary" type="button" onclick="openWaiterBill(${id})">Bill</button>
+                  <button class="btn btn-primary" type="button" onclick="openWaiterBill(${id}, true)">Print</button>
+                  <button class="btn-danger" type="button" onclick="deleteRow('waiter-orders', ${id})">Delete</button>
+                </td>
               </tr>`;
             }).join('');
             continue;
