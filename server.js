@@ -433,7 +433,9 @@ app.post('/api/waiter/logout', (req, res) => {
 });
 app.get('/api/waiter/recent-orders', requireWaiter, async (req, res) => {
   try {
-    const [rows] = await pool.query("SELECT * FROM orders WHERE address LIKE 'Dine-in | Table %' AND LOWER(TRIM(COALESCE(status, 'Pending'))) <> 'completed' ORDER BY id DESC LIMIT 8");
+    // Waiters see every active dine-in order shown in the Admin → Waiter Orders table.
+    // Completed orders are intentionally excluded so they disappear from the waiter screen.
+    const [rows] = await pool.query("SELECT * FROM orders WHERE address LIKE 'Dine-in | Table %' AND UPPER(TRIM(COALESCE(status, 'Pending'))) IN ('PENDING', 'CONFIRMED') ORDER BY id DESC");
     return res.json(rows.map(mapOrder));
   } catch (error) { return sendDbError(res, error); }
 });
