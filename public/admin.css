@@ -960,3 +960,7 @@ footer p {
 .admin-order-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 5px 7px; border-radius: 6px; background: #fff8ec; line-height: 1.4; }
 .admin-order-item > span { min-width: 0; }
 .admin-order-price { color: #9a5b12; white-space: nowrap; }
+
+
+/* Source marker for dine-in orders: W = waiter, T = table QR order. */
+.order-source{display:inline-flex;align-items:center;justify-content:center;min-width:28px;padding:4px 8px;border-radius:6px;font-weight:800;line-height:1;background:#f1e8d8;color:#704b20;white-space:nowrap;}
