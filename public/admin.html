@@ -536,7 +536,7 @@
         let items = [];
         try { items = Array.isArray(order.items) ? order.items : JSON.parse(order.items || '[]'); } catch (_) {}
         const itemText = Array.isArray(items) ? items.map(item => escapeHtml(item.name || item.item_name || 'Item') + ' × ' + Number(item.quantity || 1)).join('<br>') : escapeHtml(order.items || '');
-        const dineIn = /^Dine-in\\s*\\|\\s*Table/i.test(String(order.address || ''));
+        const dineIn = /^Dine-in\s*\|\s*Table/i.test(String(order.address || ''));
         const type = order.salesOrderType || (dineIn ? 'Dine-in' : 'Delivery / Takeaway');
         return '<tr><td>#' + escapeHtml(order.id) + '</td><td>' + escapeHtml(order.createdAt || order.created_at || '') + '</td><td>' + type + '</td><td>' + escapeHtml(order.tableNumber ? 'Table '+order.tableNumber : order.address || '—') + '</td><td>' + itemText + '</td><td><strong>' + salesMoney(order.total) + '</strong></td><td>' + escapeHtml(order.status || '') + '</td></tr>';
       }).join('');
