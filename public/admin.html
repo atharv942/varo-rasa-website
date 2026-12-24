@@ -495,6 +495,76 @@
       }
     }
 
+    function salesDateKey(value) {
+      if (!value) return '';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '';
+      return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+    }
+
+    function salesMoney(value) {
+      return '₹' + Number(value || 0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
+    function renderSalesDashboard() {
+      const orders = window.adminSalesOrders || [];
+      const todayKey = salesDateKey(new Date());
+      const monday = new Date();
+      monday.setHours(0,0,0,0);
+      monday.setDate(monday.getDate() - ((monday.getDay()+6)%7));
+      const mondayKey = salesDateKey(monday);
+      const monthKey = todayKey.slice(0,7);
+      const valid = orders.filter(order => salesDateKey(order.createdAt || order.created_at));
+      const sum = list => list.reduce((total, order) => total + Number(order.total || 0), 0);
+      const today = valid.filter(order => salesDateKey(order.createdAt || order.created_at) === todayKey);
+      const week = valid.filter(order => {
+        const key = salesDateKey(order.createdAt || order.created_at);
+        return key >= mondayKey && key <= todayKey;
+      });
+      const month = valid.filter(order => salesDateKey(order.createdAt || order.created_at).startsWith(monthKey));
+      document.getElementById('salesToday').textContent = salesMoney(sum(today));
+      document.getElementById('salesWeek').textContent = salesMoney(sum(week));
+      document.getElementById('salesMonth').textContent = salesMoney(sum(month));
+      document.getElementById('salesTotal').textContent = salesMoney(sum(valid));
+      document.getElementById('salesOverviewTotal').textContent = salesMoney(sum(valid));
+      const from = document.getElementById('salesFromDate').value;
+      const to = document.getElementById('salesToDate').value;
+      const filtered = window.adminSalesFilteredOrders || valid;
+      document.getElementById('salesRangeTotal').textContent = (from || to ? 'Selected Period: ' : 'All Orders: ') + salesMoney(sum(filtered));
+      const tbody = document.querySelector('#salesTable tbody');
+      tbody.innerHTML = filtered.slice().sort((a,b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at)).map(order => {
+        let items = [];
+        try { items = Array.isArray(order.items) ? order.items : JSON.parse(order.items || '[]'); } catch (_) {}
+        const itemText = Array.isArray(items) ? items.map(item => escapeHtml(item.name || item.item_name || 'Item') + ' × ' + Number(item.quantity || 1)).join('<br>') : escapeHtml(order.items || '');
+        const dineIn = /^Dine-in\\s*\\|\\s*Table/i.test(String(order.address || ''));
+        const type = order.salesOrderType || (dineIn ? 'Dine-in' : 'Delivery / Takeaway');
+        return '<tr><td>#' + escapeHtml(order.id) + '</td><td>' + escapeHtml(order.createdAt || order.created_at || '') + '</td><td>' + type + '</td><td>' + escapeHtml(order.tableNumber ? 'Table '+order.tableNumber : order.address || '—') + '</td><td>' + itemText + '</td><td><strong>' + salesMoney(order.total) + '</strong></td><td>' + escapeHtml(order.status || '') + '</td></tr>';
+      }).join('');
+      document.getElementById('salesMessage').textContent = filtered.length ? filtered.length + ' order(s) shown.' : 'No sales found for this date range.';
+    }
+
+    function applySalesDateRange() {
+      const from = document.getElementById('salesFromDate').value;
+      const to = document.getElementById('salesToDate').value;
+      if (from && to && from > to) {
+        document.getElementById('salesMessage').textContent = 'From Date cannot be after To Date.';
+        return;
+      }
+      const orders = (window.adminSalesOrders || []).filter(order => salesDateKey(order.createdAt || order.created_at));
+      window.adminSalesFilteredOrders = orders.filter(order => {
+        const key = salesDateKey(order.createdAt || order.created_at);
+        return (!from || key >= from) && (!to || key <= to);
+      });
+      renderSalesDashboard();
+    }
+
+    function resetSalesDateRange() {
+      document.getElementById('salesFromDate').value = '';
+      document.getElementById('salesToDate').value = '';
+      window.adminSalesFilteredOrders = (window.adminSalesOrders || []).filter(order => salesDateKey(order.createdAt || order.created_at));
+      renderSalesDashboard();
+    }
+
     async function loadAdmin() {
       try {
         const sessionRes = await fetch('/api/admin/session', { credentials: 'same-origin' });
