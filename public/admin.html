@@ -136,7 +136,7 @@
       <p class="card-hint">Dine-in orders submitted by waiters, grouped by table number.</p>
       <div class="table-wrap">
         <table id="waiterOrdersTable">
-          <thead><tr><th>Table</th><th>Items &amp; Instructions</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+          <thead><tr><th>Table</th><th>Items &amp; Instructions</th><th>Total</th><th>Status</th><th>By</th><th>Action</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -266,6 +266,7 @@
                 <td>${formatOrderItems(r.items)}</td>
                 <td><strong>₹${escapeHtml(r.total)}</strong></td>
                 <td><select class="status-select" onchange="updateStatus('waiter-orders', ${id}, this.value)">${options}</select></td>
+                <td><strong class="order-source" title="${r.customer_key ? 'Order from Table' : 'Waiter booking'}">${r.customer_key ? 'T' : 'W'}</strong></td>
                 <td><button class="btn-danger" onclick="deleteRow('waiter-orders', ${id})">Delete</button></td>
               </tr>`;
             }).join('');
