@@ -162,14 +162,14 @@ function formatOrderItems(items) {
     const quantity = Number(item.quantity || 1);
     const notes = String(item.specialInstructions || '').trim();
     return '• ' + name + ' × ' + quantity + (notes ? ' (Note: ' + notes + ')' : '');
-  }).join('\\n');
+  }).join('\n');
 }
 
 function formatNotificationDetails(details) {
   const text = String(details || '').replace(/&#91;/g, '[').replace(/&#93;/g, ']')
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-  return text.replace(/Items:\\s*(\\[[\\s\\S]*?\\])(?=\\n|$)/i, (match, json) => {
-    try { return 'Items:\\n' + formatOrderItems(JSON.parse(json)); }
+  return text.replace(/Items:\s*(\[[\s\S]*?\])(?=\n|$)/i, (match, json) => {
+    try { return 'Items:\n' + formatOrderItems(JSON.parse(json)); }
     catch (_) { return 'Items: ' + json; }
   });
 }
@@ -541,7 +541,7 @@ app.post('/api/waiter/orders', requireWaiter, async (req, res) => {
     const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ?', [inserted.insertId]);
     if (!saved.length) return res.status(500).json({ success: false, message: 'Order save could not be confirmed. Please retry using the same order screen.' });
     const savedOrder = mapOrder(saved[0]);
-    await createAdminNotification('waiter-order', 'New Waiter Order', 'Order: #' + savedOrder.id + '\nTable: ' + tableNumber + '\nItems: ' + savedOrder.items + '\nTotal: ₹' + savedOrder.total, savedOrder.id);
+    await createAdminNotification('waiter-order', 'New Waiter Order', 'Order: #' + savedOrder.id + '\nTable: ' + tableNumber + '\nItems:\n' + formatOrderItems(savedOrder.items) + '\nTotal: ₹' + savedOrder.total, savedOrder.id);
     return res.status(201).json({ success: true, message: 'Order saved successfully.', order: savedOrder });
   } catch (error) {
     if (connection) { try { await connection.rollback(); } catch (_) {} }
@@ -679,7 +679,7 @@ app.post('/api/table-orders', async (req, res) => {
     await connection.commit();
     const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ?', [inserted.insertId]);
     const savedOrder = mapOrder(saved[0]);
-    await createAdminNotification('table-order', 'New Order From Table', 'Order: #' + savedOrder.id + '\nTable: ' + tableNumber + '\nItems: ' + savedOrder.items + '\nTotal: ₹' + savedOrder.total, savedOrder.id);
+    await createAdminNotification('table-order', 'New Order From Table', 'Order: #' + savedOrder.id + '\nTable: ' + tableNumber + '\nItems:\n' + formatOrderItems(savedOrder.items) + '\nTotal: ₹' + savedOrder.total, savedOrder.id);
     return res.status(201).json({ success: true, message: 'Table order submitted successfully.', order: savedOrder });
   } catch (error) {
     if (connection) { try { await connection.rollback(); } catch (_) {} }
@@ -718,7 +718,7 @@ async function createOrder(req, res) {
     );
     const [rows] = await pool.execute('SELECT * FROM orders WHERE id = ?', [result.insertId]);
     const savedOrder = mapOrder(rows[0]);
-    await createAdminNotification('delivery-order', 'New Delivery / Food Order', 'Order: #' + savedOrder.id + '\nCustomer: ' + savedOrder.name + '\nPhone: ' + savedOrder.phone + '\nItems: ' + savedOrder.items + '\nTotal: ₹' + savedOrder.total + '\nAddress: ' + savedOrder.address, savedOrder.id);
+    await createAdminNotification('delivery-order', 'New Delivery / Food Order', 'Order: #' + savedOrder.id + '\nCustomer: ' + savedOrder.name + '\nPhone: ' + savedOrder.phone + '\nItems:\n' + formatOrderItems(savedOrder.items) + '\nTotal: ₹' + savedOrder.total + '\nAddress: ' + savedOrder.address, savedOrder.id);
     return res.status(201).json({ success: true, message: 'Delivery order submitted successfully!', order: savedOrder });
   } catch (error) { return sendDbError(res, error); }
 }
