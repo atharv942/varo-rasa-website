@@ -551,7 +551,7 @@ app.put('/api/table-orders/:id', async (req, res) => {
   const body = req.body || {};
   const tableNumber = String(body.tableNumber || '').trim();
   if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ success: false, message: 'Invalid order ID.' });
-  if (!/^\\d{1,3}$/.test(tableNumber) || Number(tableNumber) < 1) return res.status(400).json({ success: false, message: 'Please enter a valid table number.' });
+  if (!/^\d{1,3}$/.test(tableNumber) || Number(tableNumber) < 1) return res.status(400).json({ success: false, message: 'Please enter a valid table number.' });
   if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) return res.status(400).json({ success: false, message: 'Please add at least one new menu item.' });
   try {
     const customerKey = readCustomerKey(req);
@@ -560,7 +560,7 @@ app.put('/api/table-orders/:id', async (req, res) => {
     if (!existingRows.length) return res.status(404).json({ success: false, message: 'Your table order was not found.' });
     const existing = existingRows[0];
     if (!['PENDING', 'CONFIRMED'].includes(String(existing.status || 'Pending').trim().toUpperCase())) return res.status(409).json({ success: false, message: 'This order can no longer be edited.' });
-    const oldTable = (String(existing.address || '').match(/Dine-in\\s*\\|\\s*Table\\s*(\\d+)/i) || [])[1];
+    const oldTable = (String(existing.address || '').match(/Dine-in\s*\|\s*Table\s*(\d+)/i) || [])[1];
     if (oldTable && oldTable !== tableNumber) return res.status(400).json({ success: false, message: 'The original table number cannot be changed while adding items.' });
     let oldItems = [];
     try { oldItems = JSON.parse(existing.items || '[]'); } catch (_) {}
