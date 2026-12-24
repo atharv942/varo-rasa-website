@@ -270,12 +270,38 @@
     function openWaiterBill(id, printNow = false) {
       const html = window.adminWaiterBills.get(Number(id));
       if (!html) return alert('Bill is not available. Please refresh the dashboard.');
-      const billWindow = window.open('', '_blank');
+
+      // Always create a fresh bill tab. Reusing a tab after the browser print
+      // preview can retain its reduced print-preview scale on some mobile browsers.
+      const billWindowName = 'waiter_bill_' + Number(id) + '_' + Date.now();
+      const billWindow = window.open('', billWindowName);
       if (!billWindow) return alert('Please allow pop-ups to view or print the bill.');
-      billWindow.document.open();
-      billWindow.document.write(html);
-      billWindow.document.close();
-      if (printNow) setTimeout(() => { if (!billWindow.closed) billWindow.print(); }, 500);
+
+      try {
+        billWindow.document.open();
+        billWindow.document.write(html);
+        billWindow.document.close();
+        billWindow.focus();
+
+        // Reset any zoom/transform state left by a previous print preview.
+        billWindow.addEventListener('load', () => {
+          billWindow.document.documentElement.style.zoom = '1';
+          billWindow.document.body.style.zoom = '1';
+          billWindow.document.body.style.transform = 'none';
+        }, { once: true });
+
+        if (printNow) {
+          setTimeout(() => {
+            if (!billWindow.closed) {
+              billWindow.focus();
+              billWindow.print();
+            }
+          }, 700);
+        }
+      } catch (error) {
+        console.error('Unable to open bill:', error);
+        alert('Bill could not be opened. Please try again.');
+      }
     }
 
     async function loadAdmin() {
