@@ -831,6 +831,32 @@ app.get('/api/contacts', requireAdmin, async (req, res) => {
   catch (error) { return sendDbError(res, error); }
 });
 
+app.put('/api/admin/waiter-orders/:id', requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  const items = req.body && req.body.items;
+  if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ success:false, message:'Invalid order ID.' });
+  if (!Array.isArray(items) || items.length < 1 || items.length > 50) return res.status(400).json({ success:false, message:'Order must contain at least one item.' });
+  try {
+    const [existing] = await pool.execute("SELECT id, status, address FROM orders WHERE id = ? AND address LIKE 'Dine-in | Table %' LIMIT 1", [id]);
+    if (!existing.length) return res.status(404).json({success:false,message:'Dine-in order not found.'});
+    if (!['PENDING','CONFIRMED'].includes(String(existing[0].status || 'Pending').trim().toUpperCase())) return res.status(409).json({success:false,message:'Only Pending or Confirmed orders can be edited.'});
+    const normalized = [];
+    let total = 0;
+    for (const entry of items) {
+      const name = String(entry.name || '').trim();
+      const quantity = Number(entry.quantity);
+      const unitPrice = Number(entry.unitPrice);
+      const notes = String(entry.specialInstructions || '').trim();
+      if (!name || name.length > 180 || !Number.isInteger(quantity) || quantity < 1 || quantity > 99 || !Number.isFinite(unitPrice) || unitPrice < 0 || notes.length > 250) return res.status(400).json({success:false,message:'One of the order items has invalid details.'});
+      total += quantity * unitPrice;
+      normalized.push({name,quantity,unitPrice,specialInstructions:notes});
+    }
+    await pool.execute('UPDATE orders SET items = ?, total = ? WHERE id = ?', [JSON.stringify(normalized), Number(total.toFixed(2)), id]);
+    const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ? LIMIT 1', [id]);
+    return res.json({success:true,message:'Dine-in order updated successfully.',order:mapOrder(saved[0])});
+  } catch (error) { return sendDbError(res,error); }
+});
+
 app.put('/api/:type/:id', requireAdmin, async (req, res) => {
   try {
     const allowed = { bookings: 'bookings', orders: 'orders', 'waiter-orders': 'orders', catering: 'catering', contacts: 'contacts' };
