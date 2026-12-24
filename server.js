@@ -426,7 +426,7 @@ async function createBooking(req, res) {
     );
     const [rows] = await pool.execute('SELECT * FROM bookings WHERE id = ?', [result.insertId]);
     const booking = mapBooking(rows[0]);
-    await createAdminNotification('booking', 'New Table Booking', 'Customer: ' + booking.name + '\\nPhone: ' + booking.phone + '\\nDate: ' + booking.date + '\\nTime: ' + booking.time + '\\nGuests: ' + booking.guests, booking.id);
+    await createAdminNotification('booking', 'New Table Booking', 'Customer: ' + booking.name + '\nPhone: ' + booking.phone + '\nDate: ' + booking.date + '\nTime: ' + booking.time + '\nGuests: ' + booking.guests, booking.id);
     return res.status(201).json({ success: true, message: 'Table booking submitted successfully!', booking });
   } catch (error) { return sendDbError(res, error); }
 }
@@ -517,7 +517,7 @@ app.post('/api/waiter/orders', requireWaiter, async (req, res) => {
     const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ?', [inserted.insertId]);
     if (!saved.length) return res.status(500).json({ success: false, message: 'Order save could not be confirmed. Please retry using the same order screen.' });
     const savedOrder = mapOrder(saved[0]);
-    await createAdminNotification('waiter-order', 'New Waiter Order', 'Order: #' + savedOrder.id + '\\nTable: ' + tableNumber + '\\nItems: ' + savedOrder.items + '\\nTotal: ₹' + savedOrder.total, savedOrder.id);
+    await createAdminNotification('waiter-order', 'New Waiter Order', 'Order: #' + savedOrder.id + '\nTable: ' + tableNumber + '\nItems: ' + savedOrder.items + '\nTotal: ₹' + savedOrder.total, savedOrder.id);
     return res.status(201).json({ success: true, message: 'Order saved successfully.', order: savedOrder });
   } catch (error) {
     if (connection) { try { await connection.rollback(); } catch (_) {} }
@@ -655,7 +655,7 @@ app.post('/api/table-orders', async (req, res) => {
     await connection.commit();
     const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ?', [inserted.insertId]);
     const savedOrder = mapOrder(saved[0]);
-    await createAdminNotification('table-order', 'New Order From Table', 'Order: #' + savedOrder.id + '\\nTable: ' + tableNumber + '\\nItems: ' + savedOrder.items + '\\nTotal: ₹' + savedOrder.total, savedOrder.id);
+    await createAdminNotification('table-order', 'New Order From Table', 'Order: #' + savedOrder.id + '\nTable: ' + tableNumber + '\nItems: ' + savedOrder.items + '\nTotal: ₹' + savedOrder.total, savedOrder.id);
     return res.status(201).json({ success: true, message: 'Table order submitted successfully.', order: savedOrder });
   } catch (error) {
     if (connection) { try { await connection.rollback(); } catch (_) {} }
@@ -694,7 +694,7 @@ async function createOrder(req, res) {
     );
     const [rows] = await pool.execute('SELECT * FROM orders WHERE id = ?', [result.insertId]);
     const savedOrder = mapOrder(rows[0]);
-    await createAdminNotification('delivery-order', 'New Delivery / Food Order', 'Order: #' + savedOrder.id + '\\nCustomer: ' + savedOrder.name + '\\nPhone: ' + savedOrder.phone + '\\nItems: ' + savedOrder.items + '\\nTotal: ₹' + savedOrder.total + '\\nAddress: ' + savedOrder.address, savedOrder.id);
+    await createAdminNotification('delivery-order', 'New Delivery / Food Order', 'Order: #' + savedOrder.id + '\nCustomer: ' + savedOrder.name + '\nPhone: ' + savedOrder.phone + '\nItems: ' + savedOrder.items + '\nTotal: ₹' + savedOrder.total + '\nAddress: ' + savedOrder.address, savedOrder.id);
     return res.status(201).json({ success: true, message: 'Delivery order submitted successfully!', order: savedOrder });
   } catch (error) { return sendDbError(res, error); }
 }
@@ -719,7 +719,7 @@ app.post('/api/catering', async (req, res) => {
     );
     const [rows] = await pool.execute('SELECT * FROM catering WHERE id = ?', [result.insertId]);
     const inquiry = mapCatering(rows[0]);
-    await createAdminNotification('catering', 'New Catering Inquiry', 'Customer: ' + inquiry.name + '\\nPhone: ' + inquiry.phone + '\\nEvent: ' + inquiry.eventType + '\\nDate: ' + inquiry.eventDate + '\\nGuests: ' + inquiry.guests, inquiry.id);
+    await createAdminNotification('catering', 'New Catering Inquiry', 'Customer: ' + inquiry.name + '\nPhone: ' + inquiry.phone + '\nEvent: ' + inquiry.eventType + '\nDate: ' + inquiry.eventDate + '\nGuests: ' + inquiry.guests, inquiry.id);
     return res.status(201).json({ success: true, message: 'Catering inquiry submitted!', inquiry });
   } catch (error) { return sendDbError(res, error); }
 });
@@ -734,7 +734,7 @@ async function createContact(req, res) {
     if (!name || !validMobile(phone) || !message) return res.status(400).json({ success: false, message: 'Please enter your name, a valid 10-digit mobile number and message.' });
     const customerKey = getOrCreateCustomerKey(req, res);
     const [saved] = await pool.execute("INSERT INTO contacts (customer_name, phone, message, status, customer_key) VALUES (?, ?, ?, 'Pending', ?)", [name, phone, message, customerKey]);
-    await createAdminNotification('contact', 'New Customer Message', 'Customer: ' + name + '\\nPhone: ' + phone + '\\nMessage: ' + message, saved.insertId);
+    await createAdminNotification('contact', 'New Customer Message', 'Customer: ' + name + '\nPhone: ' + phone + '\nMessage: ' + message, saved.insertId);
     return res.status(201).json({ success: true, message: 'Your message has been submitted!' });
   } catch (error) { return sendDbError(res, error); }
 }
@@ -754,7 +754,7 @@ app.post('/api/reviews', async (req, res) => {
     const rating = safeNumber(b.rating, 5);
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) return res.status(400).json({ success: false, message: 'Rating must be between 1 and 5.' });
     const [saved] = await pool.execute('INSERT INTO reviews (customer_name, comment, rating) VALUES (?, ?, ?)', [b.name, b.comment, rating]);
-    await createAdminNotification('review', 'New Customer Review', 'Customer: ' + b.name + '\\nRating: ' + rating + '/5\\nReview: ' + b.comment, saved.insertId);
+    await createAdminNotification('review', 'New Customer Review', 'Customer: ' + b.name + '\nRating: ' + rating + '/5\nReview: ' + b.comment, saved.insertId);
     return res.status(201).json({ success: true, message: 'Review submitted successfully!' });
   } catch (error) { return sendDbError(res, error); }
 });
@@ -815,17 +815,17 @@ app.get('/api/admin/session', requireAdmin, (req, res) => res.json({ success: tr
 app.get('/api/admin/notifications', requireAdmin, async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT id, type, title, details, reference_id AS referenceId, is_read AS isRead, created_at AS createdAt FROM admin_notifications ORDER BY id DESC LIMIT 75');
-    const ownerNumber = String(process.env.OWNER_WHATSAPP_NUMBER || '').replace(/\\D/g, '');
+    const ownerNumber = String(process.env.OWNER_WHATSAPP_NUMBER || '').replace(/\D/g, '');
     const notifications = rows.map(row => {
       const message = [
         'VaRo RaSa - ' + row.title,
         row.details || '',
         'Time: ' + row.createdAt,
         row.referenceId ? 'Reference: #' + row.referenceId : ''
-      ].filter(Boolean).join('\\n');
+      ].filter(Boolean).join('\n');
       return {
         ...row,
-        whatsappUrl: /^\\d{10,15}$/.test(ownerNumber)
+        whatsappUrl: /^\d{10,15}$/.test(ownerNumber)
           ? 'https://wa.me/' + ownerNumber + '?text=' + encodeURIComponent(message)
           : null
       };
