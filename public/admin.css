@@ -964,3 +964,5 @@ footer p {
 
 /* Source marker for dine-in orders: W = waiter, T = table QR order. */
 .order-source{display:inline-flex;align-items:center;justify-content:center;min-width:28px;padding:4px 8px;border-radius:6px;font-weight:800;line-height:1;background:#f1e8d8;color:#704b20;white-space:nowrap;}
+
+.order-actions{white-space:nowrap;min-width:220px}.order-actions .btn{padding:7px 10px;margin:2px;font-size:12px}
