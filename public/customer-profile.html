@@ -35,6 +35,11 @@
     .request-status{border-radius:20px;padding:5px 11px;font-size:.82rem;font-weight:700;background:#fef3c7;color:#92400e}
     .request-status.confirmed{background:#dcfce7;color:#166534}.request-status.completed{background:#dbeafe;color:#1e40af}
     .request-details{color:#57534e;margin:10px 0 0;line-height:1.6}.request-date{font-size:.82rem;color:#78716c;margin-top:8px}
+    .order-items{display:grid;gap:5px;margin:10px 0 0;padding:10px 12px;border-radius:8px;background:rgba(197,157,95,.08);border:1px solid rgba(197,157,95,.2)}
+    .order-item-line{display:flex;justify-content:space-between;gap:12px;color:#e0ddd7;line-height:1.45}
+    .order-item-line strong{white-space:nowrap;color:#f0c77e}
+    .order-total{display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(197,157,95,.3);color:#fff}
+    .order-total strong{color:#f0c77e;white-space:nowrap}
     .empty-state{padding:24px;text-align:center;border:1px dashed #d6d3d1;border-radius:10px;color:#78716c}
     .profile-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.profile-actions a,.profile-actions button{flex:1;min-width:130px}
     .profile-logout{border:0;border-radius:5px;padding:12px 20px;background:#9a3412;color:#fff;font:inherit;cursor:pointer}
@@ -165,7 +170,7 @@
           if (row.date) details.push('Date: ' + row.date);
           if (row.time) details.push('Time: ' + row.time);
           if (row.guests) details.push('Guests: ' + row.guests);
-          if (row.items) details.push('Items: ' + row.items);
+          if (row.items && row.type !== 'Food Order') details.push('Items: ' + row.items);
           if (row.address) details.push('Address: ' + row.address);
           if (row.details) details.push('Details: ' + row.details);
           if (row.message) details.push('Message: ' + row.message);
@@ -173,6 +178,26 @@
           if (row.eventDate) details.push('Event date: ' + row.eventDate);
           if (details.length) addText(card, 'p', details.join(' • '), 'request-details');
           if (row.type === 'Food Order') {
+            let orderItems = row.items;
+            if (typeof orderItems === 'string') {
+              try { orderItems = JSON.parse(orderItems); } catch (_) { orderItems = []; }
+            }
+            if (Array.isArray(orderItems) && orderItems.length) {
+              const itemsBox = document.createElement('div');
+              itemsBox.className = 'order-items';
+              orderItems.forEach(item => {
+                const line = document.createElement('div');
+                line.className = 'order-item-line';
+                const quantity = Number(item.quantity || 1);
+                const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
+                addText(line, 'span', (item.name || item.item_name || 'Item') + ' × ' + quantity);
+                addText(line, 'strong', '₹' + (unitPrice * quantity).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                itemsBox.appendChild(line);
+              });
+              card.appendChild(itemsBox);
+            } else if (row.items) {
+              addText(card, 'p', 'Items: ' + String(row.items), 'request-details');
+            }
             const total = Number(row.total || 0);
             const totalLine = document.createElement('div');
             totalLine.className = 'order-total';
