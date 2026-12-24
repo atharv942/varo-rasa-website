@@ -146,7 +146,12 @@
     }
     function renderRequests(data) {
       requestsEl.replaceChildren();
-      const groups = [['Table Bookings', data.requests.bookings], ['Food Orders', data.requests.orders], ['Catering Inquiries', data.requests.catering], ['Contact Inquiries', data.requests.contacts || []]];
+      const isCompleted = row => String(row.status || '').trim().toLowerCase() === 'completed';
+      const visibleBookings = (data.requests.bookings || []).filter(row => !isCompleted(row));
+      const visibleOrders = (data.requests.orders || []).filter(row => !isCompleted(row));
+      const visibleContacts = (data.requests.contacts || []).filter(row => !isCompleted(row));
+      const groups = [['Table Bookings', visibleBookings], ['Food Orders', visibleOrders], ['Catering Inquiries', data.requests.catering || []], ['Contact Inquiries', visibleContacts]];
+      document.getElementById('profileCount').textContent = String(visibleBookings.length + visibleOrders.length + (data.requests.catering || []).length + visibleContacts.length);
       let found = false;
       groups.forEach(([heading, rows]) => {
         if (!rows.length) return;
