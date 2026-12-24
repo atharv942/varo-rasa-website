@@ -552,28 +552,35 @@ app.put('/api/table-orders/:id', async (req, res) => {
   const tableNumber = String(body.tableNumber || '').trim();
   if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ success: false, message: 'Invalid order ID.' });
   if (!/^\\d{1,3}$/.test(tableNumber) || Number(tableNumber) < 1) return res.status(400).json({ success: false, message: 'Please enter a valid table number.' });
-  if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) return res.status(400).json({ success: false, message: 'Please add at least one menu item.' });
+  if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 50) return res.status(400).json({ success: false, message: 'Please add at least one new menu item.' });
   try {
     const customerKey = readCustomerKey(req);
     if (!customerKey) return res.status(401).json({ success: false, message: 'Customer session not found. Please reload the page and try again.' });
-    const [existing] = await pool.execute("SELECT id, status FROM orders WHERE id = ? AND customer_key = ? AND address LIKE 'Dine-in | Table %' LIMIT 1", [id, customerKey]);
-    if (!existing.length) return res.status(404).json({ success: false, message: 'Your table order was not found.' });
-    if (!['PENDING', 'CONFIRMED'].includes(String(existing[0].status || 'Pending').trim().toUpperCase())) return res.status(409).json({ success: false, message: 'This order can no longer be edited.' });
-    const normalized = [];
-    let total = 0;
+    const [existingRows] = await pool.execute("SELECT * FROM orders WHERE id = ? AND customer_key = ? AND address LIKE 'Dine-in | Table %' LIMIT 1", [id, customerKey]);
+    if (!existingRows.length) return res.status(404).json({ success: false, message: 'Your table order was not found.' });
+    const existing = existingRows[0];
+    if (!['PENDING', 'CONFIRMED'].includes(String(existing.status || 'Pending').trim().toUpperCase())) return res.status(409).json({ success: false, message: 'This order can no longer be edited.' });
+    const oldTable = (String(existing.address || '').match(/Dine-in\\s*\\|\\s*Table\\s*(\\d+)/i) || [])[1];
+    if (oldTable && oldTable !== tableNumber) return res.status(400).json({ success: false, message: 'The original table number cannot be changed while adding items.' });
+    let oldItems = [];
+    try { oldItems = JSON.parse(existing.items || '[]'); } catch (_) {}
+    if (!Array.isArray(oldItems)) oldItems = [];
+    const additions = [];
+    let addedTotal = 0;
     for (const entry of body.items) {
       const menuId = Number(entry.menuItemId), quantity = Number(entry.quantity), unitPrice = Number(entry.unitPrice);
       const notes = String(entry.specialInstructions || '').trim();
-      if (!Number.isSafeInteger(menuId) || menuId < 1 || !Number.isInteger(quantity) || quantity < 1 || quantity > 99 || !Number.isFinite(unitPrice) || unitPrice < 0 || notes.length > 250) return res.status(400).json({ success: false, message: 'One of the selected dishes has invalid details.' });
+      if (!Number.isSafeInteger(menuId) || menuId < 1 || !Number.isInteger(quantity) || quantity < 1 || quantity > 99 || !Number.isFinite(unitPrice) || unitPrice < 0 || notes.length > 250) return res.status(400).json({ success: false, message: 'One of the new dishes has invalid details.' });
       const [menuRows] = await pool.execute('SELECT id, item_name, price FROM menu_items WHERE id = ? AND is_available = 1 LIMIT 1', [menuId]);
-      if (!menuRows.length || !parsePriceOptions(menuRows[0].price).some(price => Math.abs(price - unitPrice) < 0.001)) return res.status(400).json({ success: false, message: 'A selected dish or price is no longer available. Refresh the menu.' });
-      total += unitPrice * quantity;
-      normalized.push({ menuItemId:menuId, name:menuRows[0].item_name, quantity, unitPrice, specialInstructions:notes });
+      if (!menuRows.length || !parsePriceOptions(menuRows[0].price).some(price => Math.abs(price - unitPrice) < 0.001)) return res.status(400).json({ success: false, message: 'A selected new dish or price is no longer available. Refresh the menu.' });
+      addedTotal += unitPrice * quantity;
+      additions.push({ menuItemId:menuId, name:menuRows[0].item_name, quantity, unitPrice, specialInstructions:notes });
     }
-    const address = 'Dine-in | Table ' + tableNumber;
-    await pool.execute('UPDATE orders SET address = ?, customer_name = ?, items = ?, total = ? WHERE id = ? AND customer_key = ?', [address, 'Table ' + tableNumber, JSON.stringify(normalized), Number(total.toFixed(2)), id, customerKey]);
+    const combinedItems = oldItems.concat(additions);
+    const total = Number((Number(existing.total || 0) + addedTotal).toFixed(2));
+    await pool.execute('UPDATE orders SET items = ?, total = ? WHERE id = ? AND customer_key = ?', [JSON.stringify(combinedItems), total, id, customerKey]);
     const [saved] = await pool.execute('SELECT * FROM orders WHERE id = ? LIMIT 1', [id]);
-    return res.json({ success: true, message: 'Table order updated successfully.', order: mapOrder(saved[0]) });
+    return res.json({ success: true, message: 'New items added to the existing table order.', order: mapOrder(saved[0]) });
   } catch (error) { return sendDbError(res, error); }
 });
 
