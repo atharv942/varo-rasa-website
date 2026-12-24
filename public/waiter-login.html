@@ -7,6 +7,6 @@
 <script>
 const form=document.getElementById('loginForm');
 async function request(url,options={},timeout=12000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{return await fetch(url,{...options,signal:controller.signal,cache:'no-store'})}finally{clearTimeout(timer)}}
-request('/api/waiter/session',{credentials:'same-origin'},8000).then(r=>{if(r.ok)location.replace('/waiter-order.html')}).catch(()=>{});
+if(!new URLSearchParams(location.search).has('loggedOut'))request('/api/waiter/session',{credentials:'same-origin'},8000).then(r=>{if(r.ok)location.replace('/waiter-order.html')}).catch(()=>{});
 form.addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('loginButton'),m=document.getElementById('message');b.disabled=true;b.textContent='Signing in…';m.textContent='';try{const r=await request('/api/waiter/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('username').value.trim(),password:document.getElementById('password').value})},12000);const data=await r.json().catch(()=>({}));if(!r.ok||!data.success)throw new Error(data.message||'Login failed.');location.replace('/waiter-order.html')}catch(err){m.textContent=err.name==='AbortError'?'Server timed out. Please try again.':(err.message||'Unable to login.');b.disabled=false;b.textContent='Login'}});
 </script></body></html>
