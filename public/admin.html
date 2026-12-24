@@ -276,7 +276,7 @@
     function changeAdminWaiterQty(index, delta) {
       const item = window.adminWaiterEditItems[index];
       if (!item) return;
-      item.quantity = Math.max(1, Math.min(99, Number(item.quantity) + delta));
+      item.quantity = Math.max(0, Math.min(99, Number(item.quantity) + delta));
       renderAdminWaiterEditor();
     }
 
@@ -330,7 +330,7 @@
 
     async function saveAdminWaiterOrder() {
       const id = window.adminWaiterEditingId;
-      if (!id || !window.adminWaiterEditItems.length) return alert('Order must contain at least one item.');
+      if (!id || !window.adminWaiterEditItems.some(item => Number(item.quantity) > 0)) return alert('Order must contain at least one item with quantity above 0.');
       const button = document.getElementById('saveAdminWaiterOrder');
       const message = document.getElementById('waiterOrderEditMessage');
       button.disabled = true;
@@ -339,7 +339,7 @@
         const res = await fetch('/api/admin/waiter-orders/' + id, {
           method: 'PUT', credentials: 'same-origin',
           headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({items:window.adminWaiterEditItems})
+          body: JSON.stringify({items:window.adminWaiterEditItems.filter(item => Number(item.quantity) > 0)})
         });
         const data = await res.json().catch(()=>({}));
         if (res.status === 401) { location.replace('/admin-login.html'); return; }
