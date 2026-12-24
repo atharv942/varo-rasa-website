@@ -317,7 +317,7 @@
     let adminWaiterMenuCategory = '';
 
     function adminMenuPrices(value) {
-      return (String(value || '').match(/\\d+(?:\\.\\d{1,2})?/g) || []).map(Number).filter(Number.isFinite);
+      return (String(value || '').match(/\d+(?:\.\d{1,2})?/g) || []).map(Number).filter(Number.isFinite);
     }
 
     function renderAdminWaiterMenu() {
@@ -339,7 +339,7 @@
         const name = String(item.item_name || item.name || '');
         const matchesCategory = !adminWaiterMenuCategory || String(item.category || '') === adminWaiterMenuCategory;
         const matchesSearch = !query || [name,item.category,item.section,item.description].join(' ').toLowerCase().includes(query);
-        return Number(item.is_available) !== 0 && matchesCategory && matchesSearch;
+        return Number(item.available ?? item.is_available ?? 1) !== 0 && matchesCategory && matchesSearch;
       });
       if (!rows.length) {
         grid.innerHTML = '<div style="padding:18px;text-align:center;color:#84796b;border:1px dashed #d8cbb8;border-radius:9px">No menu items found.</div>';
