@@ -5,6 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Delivery & Takeaway | VaRo RaSa Family Restaurant</title>
   <link rel="stylesheet" href="delivery.css" />
+  <style>
+    .delivery-menu-search{width:100%;height:44px;border:1px solid rgba(197,157,95,.45);border-radius:9px;padding:0 12px;background:#101010;color:#f5f1e9;font:inherit;font-size:15px;margin:8px 0}
+    .delivery-categories{display:flex;gap:8px;overflow-x:auto;padding:5px 0 12px;scrollbar-width:thin}
+    .delivery-category{white-space:nowrap;border:1px solid rgba(197,157,95,.45);background:#242018;color:#f5f1e9;padding:8px 13px;border-radius:22px;font-size:12px;font-weight:700;cursor:pointer}
+    .delivery-category.active{background:#d5ad6b;color:#111;border-color:#d5ad6b}
+    .delivery-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .delivery-dish{min-width:0;border:1px solid rgba(197,157,95,.3);border-radius:10px;background:#181818;padding:11px}
+    .delivery-dish-category{font-size:10px;color:#d5ad6b;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+    .delivery-dish-name{font-size:13px;line-height:1.35;color:#f5f1e9;font-weight:800;margin:5px 0}
+    .delivery-dish-desc{font-size:11px;color:#bdb4a7;min-height:13px;margin:0 0 9px}
+    .delivery-dish-bottom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .delivery-dish-price{font-size:12px;font-weight:800;margin-right:auto;color:#f5f1e9}
+    .delivery-price-select{height:31px;max-width:100%;border:1px solid rgba(197,157,95,.4);border-radius:7px;padding:0 5px;background:#101010;color:#f5f1e9;font-size:11px}
+    .delivery-add,.delivery-qty-btn{height:32px;min-width:32px;border:0;border-radius:7px;font-weight:800;cursor:pointer}
+    .delivery-add{padding:0 10px;background:#d5ad6b;color:#111;font-size:12px}
+    .delivery-qty-btn{background:#30291e;color:#f5f1e9;font-size:17px}
+    .delivery-cart-wrap{margin-top:14px;border:1px solid rgba(197,157,95,.35);border-radius:10px;padding:12px;background:#151515}
+    .delivery-cart-title{font-size:14px;font-weight:800;color:#d5ad6b;margin-bottom:8px}
+    .delivery-cart-empty,.delivery-menu-empty,.menu-loading{padding:13px;text-align:center;color:#aaa092;font-size:12px}
+    .delivery-cart-row{padding:10px 0;border-bottom:1px solid rgba(197,157,95,.18)}
+    .delivery-cart-row:last-child{border-bottom:0}
+    .delivery-cart-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:#f5f1e9}
+    .delivery-cart-controls{display:flex;align-items:center;gap:8px;margin-top:7px}
+    .delivery-cart-controls button{width:28px;height:27px;border:1px solid rgba(197,157,95,.4);border-radius:6px;background:#242018;color:#f5f1e9;font-weight:800;cursor:pointer}
+    .delivery-cart-count{min-width:18px;text-align:center;font-size:12px;font-weight:800;color:#f5f1e9}
+    .delivery-cart-each{font-size:10px;color:#aaa092}
+    .delivery-remove{margin-left:auto;color:#ff9292!important;border:0!important;background:transparent!important;width:auto!important}
+    .delivery-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(197,157,95,.25);padding-top:10px;margin-top:9px;font-weight:800;color:#f5f1e9}
+    .delivery-total strong{font-size:20px;color:#d5ad6b}
+    @media(max-width:420px){.delivery-menu-grid{gap:7px}.delivery-dish{padding:8px}.delivery-dish-name{font-size:12px}.delivery-dish-price{font-size:11px}.delivery-add,.delivery-qty-btn{height:30px;min-width:29px}}
+  </style>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -140,9 +172,16 @@
           <textarea id="address" rows="2" placeholder="House/Room no., building, street, Metgutad..."></textarea>
         </div>
 
-        <div class="form-group">
-          <label for="items">Your Order Items &amp; Quantity *</label>
-          <textarea id="items" rows="3" placeholder="Example: 2 Veg Thali, 1 Paneer Tikka Masala, 4 Butter Roti..." required></textarea>
+        <div class="form-group menu-order-group">
+          <label>Your Order Items &amp; Quantity *</label>
+          <input type="search" id="deliveryMenuSearch" class="delivery-menu-search" placeholder="Search food items..." autocomplete="off" />
+          <div id="deliveryCategories" class="delivery-categories"><span class="menu-loading">Loading menu...</span></div>
+          <div id="deliveryMenuList" class="delivery-menu-grid"><div class="menu-loading">Loading menu...</div></div>
+          <div class="delivery-cart-wrap">
+            <div class="delivery-cart-title">Your Selected Items</div>
+            <div id="deliveryCart" class="delivery-cart"><div class="delivery-cart-empty">Select items from the menu above.</div></div>
+            <div class="delivery-total"><span>Order Total</span><strong id="deliveryTotal">₹0</strong></div>
+          </div>
         </div>
 
         <div class="form-group">
@@ -177,6 +216,94 @@
     });
 
 
+
+    // Customer delivery menu: independent from the waiter ordering page.
+    const deliveryMenu = { items: [], category: '' };
+    const deliveryCart = new Map();
+    const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const getPrices = value => (String(value || '').match(/\\d+(?:\\.\\d{1,2})?/g) || []).map(Number).filter(Number.isFinite);
+    function renderDeliveryCategories() {
+      const categories = [...new Set(deliveryMenu.items.map(item => String(item.category || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      const all = ['', ...categories];
+      document.getElementById('deliveryCategories').innerHTML = all.map(category =>
+        '<button type="button" class="delivery-category ' + (category === deliveryMenu.category ? 'active' : '') + '" data-delivery-category="' + escapeHtml(category) + '">' +
+        escapeHtml(category ? category.replace(/-/g, ' ') : 'All Items') + '</button>'
+      ).join('');
+      document.querySelectorAll('[data-delivery-category]').forEach(button => button.addEventListener('click', () => {
+        deliveryMenu.category = button.dataset.deliveryCategory;
+        renderDeliveryCategories(); renderDeliveryMenu();
+      }));
+    }
+    function renderDeliveryMenu() {
+      const query = document.getElementById('deliveryMenuSearch').value.trim().toLowerCase();
+      const rows = deliveryMenu.items.filter(item =>
+        (!deliveryMenu.category || item.category === deliveryMenu.category) &&
+        (!query || [item.name, item.section, item.category, item.description].join(' ').toLowerCase().includes(query))
+      );
+      const target = document.getElementById('deliveryMenuList');
+      if (!rows.length) { target.innerHTML = '<div class="delivery-menu-empty">No menu items found.</div>'; return; }
+      target.innerHTML = rows.map(item => {
+        const id = Number(item.id), prices = getPrices(item.price), selected = deliveryCart.get(id), multi = prices.length > 1;
+        return '<article class="delivery-dish"><div class="delivery-dish-category">' + escapeHtml(item.section || item.category || 'Menu') +
+          '</div><div class="delivery-dish-name">' + escapeHtml(item.name) + '</div><p class="delivery-dish-desc">' +
+          escapeHtml(item.description || '') + '</p><div class="delivery-dish-bottom">' +
+          (multi ? '<select class="delivery-price-select" id="delivery-price-' + id + '">' + prices.map((price,index) =>
+            '<option value="' + price + '">' + money(price) + ' · ' + (index + 1) + '</option>').join('') + '</select>' :
+            '<span class="delivery-dish-price">' + money(prices[0] || 0) + '</span>') +
+          (selected ? '<button class="delivery-qty-btn" type="button" data-delivery-minus="' + id + '">−</button>' : '') +
+          '<button class="delivery-add" type="button" data-delivery-add="' + id + '">' + (selected ? 'Add (' + selected.quantity + ')' : 'Add') + '</button></div></article>';
+      }).join('');
+      target.querySelectorAll('[data-delivery-add]').forEach(button => button.addEventListener('click', () => addDeliveryItem(Number(button.dataset.deliveryAdd))));
+      target.querySelectorAll('[data-delivery-minus]').forEach(button => button.addEventListener('click', () => changeDeliveryQty(Number(button.dataset.deliveryMinus), -1)));
+    }
+    function addDeliveryItem(id) {
+      const item = deliveryMenu.items.find(row => Number(row.id) === id); if (!item) return;
+      const prices = getPrices(item.price), selector = document.getElementById('delivery-price-' + id);
+      const unitPrice = selector ? Number(selector.value) : Number(prices[0] || 0);
+      const current = deliveryCart.get(id);
+      if (current) { current.quantity++; current.unitPrice = unitPrice; }
+      else deliveryCart.set(id, { id, name: item.name, quantity: 1, unitPrice });
+      renderDeliveryCart(); renderDeliveryMenu();
+    }
+    function changeDeliveryQty(id, delta) {
+      const item = deliveryCart.get(id); if (!item) return;
+      item.quantity += delta; if (item.quantity < 1) deliveryCart.delete(id);
+      renderDeliveryCart(); renderDeliveryMenu();
+    }
+    function renderDeliveryCart() {
+      const target = document.getElementById('deliveryCart');
+      if (!deliveryCart.size) target.innerHTML = '<div class="delivery-cart-empty">Select items from the menu above.</div>';
+      else target.innerHTML = [...deliveryCart.values()].map(item =>
+        '<div class="delivery-cart-row"><div class="delivery-cart-head"><span>' + escapeHtml(item.name) +
+        '</span><span>' + money(item.quantity * item.unitPrice) + '</span></div><div class="delivery-cart-controls">' +
+        '<button type="button" data-delivery-dec="' + item.id + '">−</button><span class="delivery-cart-count">' + item.quantity +
+        '</span><button type="button" data-delivery-inc="' + item.id + '">+</button><span class="delivery-cart-each">' +
+        money(item.unitPrice) + ' each</span><button type="button" class="delivery-remove" data-delivery-remove="' + item.id + '">Remove</button></div></div>'
+      ).join('');
+      target.querySelectorAll('[data-delivery-dec]').forEach(button => button.addEventListener('click', () => changeDeliveryQty(Number(button.dataset.deliveryDec), -1)));
+      target.querySelectorAll('[data-delivery-inc]').forEach(button => button.addEventListener('click', () => changeDeliveryQty(Number(button.dataset.deliveryInc), 1)));
+      target.querySelectorAll('[data-delivery-remove]').forEach(button => button.addEventListener('click', () => { deliveryCart.delete(Number(button.dataset.deliveryRemove)); renderDeliveryCart(); renderDeliveryMenu(); }));
+      let total = 0; deliveryCart.forEach(item => total += item.quantity * item.unitPrice);
+      document.getElementById('deliveryTotal').textContent = money(total);
+    }
+    async function loadDeliveryMenu() {
+      const target = document.getElementById('deliveryMenuList');
+      try {
+        const response = await fetch('/api/menu', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Menu service returned ' + response.status);
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error('Menu response format is invalid');
+        deliveryMenu.items = rows;
+        renderDeliveryCategories(); renderDeliveryMenu(); renderDeliveryCart();
+        if (!rows.length) target.innerHTML = '<div class="delivery-menu-empty">Menu is currently unavailable.</div>';
+      } catch (error) {
+        target.innerHTML = '<div class="delivery-menu-empty">Unable to load menu. Please refresh or call 8459145996.</div>';
+      }
+    }
+    document.getElementById('deliveryMenuSearch').addEventListener('input', renderDeliveryMenu);
+    loadDeliveryMenu();
+
     const deliveryForm = document.getElementById('deliveryForm');
     const orderStatus = document.getElementById('orderStatus');
 
@@ -184,6 +311,11 @@
       e.preventDefault();
       orderStatus.textContent = 'Submitting order request...';
       orderStatus.className = 'status-msg';
+      if (!deliveryCart.size) {
+        orderStatus.textContent = 'Please select at least one item from the menu.';
+        orderStatus.classList.add('error');
+        return;
+      }
 
       const payload = {
         customerName: document.getElementById('customerName').value,
@@ -191,7 +323,10 @@
         orderType: orderTypeSelect.value,
         area: document.getElementById('area').value,
         address: document.getElementById('address').value,
-        items: document.getElementById('items').value,
+        items: JSON.stringify([...deliveryCart.values()].map(item => ({
+          menuItemId: item.id, name: item.name, quantity: item.quantity, unitPrice: item.unitPrice
+        }))),
+        total: [...deliveryCart.values()].reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
         notes: document.getElementById('notes').value
       };
 
@@ -207,6 +342,8 @@
           orderStatus.textContent = data.message;
           orderStatus.classList.add('success');
           deliveryForm.reset();
+          deliveryCart.clear();
+          renderDeliveryCart(); renderDeliveryMenu();
           areaGroup.style.display = 'block';
           addressGroup.style.display = 'block';
         } else {
