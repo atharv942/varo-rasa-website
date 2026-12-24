@@ -237,7 +237,7 @@
   <!-- Admin Dashboard Script -->
   <script>
     function showDashboardSection(sectionId) {
-      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'waiterOrdersSection', 'cateringSection', 'contactsSection'];
+      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'waiterOrdersSection', 'salesSection', 'cateringSection', 'contactsSection'];
       document.getElementById('dashboardOverview').hidden = true;
       document.getElementById('dashboardGuide').hidden = true;
       document.getElementById('sectionToolbar').hidden = false;
@@ -246,7 +246,7 @@
     }
 
     function showDashboardOverview() {
-      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'waiterOrdersSection', 'cateringSection', 'contactsSection'];
+      const sections = ['manageMenu', 'bookingsSection', 'ordersSection', 'waiterOrdersSection', 'salesSection', 'cateringSection', 'contactsSection'];
       sections.forEach(id => { document.getElementById(id).hidden = true; });
       document.getElementById('dashboardOverview').hidden = false;
       document.getElementById('dashboardGuide').hidden = false;
@@ -284,6 +284,8 @@
     window.adminWaiterEditItems = [];
     window.adminWaiterMenu = [];
     window.adminWaiterEditingId = null;
+    window.adminSalesOrders = [];
+    window.adminSalesFilteredOrders = [];
 
     function renderAdminWaiterEditor() {
       const host = document.getElementById('waiterOrderEditItems');
